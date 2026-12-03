@@ -190,3 +190,8 @@ test('parseValue rejects fewer than 3 points or bad input', async () => {
   assert.equal(parseValue({ title: 'X', points: ['A', 'B'] }), null);
   assert.equal(parseValue('oops'), null);
 });
+
+test('extract prompt names the freelancer profession when one is chosen', () => {
+  assert.match(buildExtractPrompt('Hej', { ...S, profession: 'photo' }, TODAY), /Photographer/);
+  assert.match(buildExtractPrompt('Hej', S, TODAY), /creative freelancer/);
+});

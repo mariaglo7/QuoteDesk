@@ -2,9 +2,11 @@
 import { t, uiLang } from '../i18n.js';
 import { h, field, textInput, textArea, numberInput, linesArea, copyText, debounce } from './dom.js';
 import { newId } from '../quote.js';
-import { setCurrency, toISODate } from '../text.js';
+import { setCurrency, toISODate, formatMoney } from '../text.js';
 import { makeBackup, readBackup } from '../backup.js';
 import { readStoredKey } from '../ai.js';
+import { PROFESSIONS, applyProfession } from '../professions.js';
+import { THEMES } from '../themes.js';
 
 const UNITS = [['item', 'sztuka'], ['page', 'podstrona'], ['month', 'miesiąc']];
 const CATEGORIES = [['branding', 'Branding'], ['print', 'Druk'], ['website', 'Strona'], ['social', 'Social media'], ['care', 'Opieka'], ['other', 'Inne']];
@@ -33,7 +35,7 @@ function marketEditor(service, onChange) {
 
 function serviceEditor(service, onChange, remove) {
   return h('details', {},
-    h('summary', {}, `${(uiLang() === 'en' ? service.nameEn : service.namePl) || t('Nowa usługa')}, £${service.price ?? 0}`),
+    h('summary', {}, `${(uiLang() === 'en' ? service.nameEn : service.namePl) || t('Nowa usługa')}, ${service.price ? formatMoney(service.price) : t('bez ceny')}`),
     h('div', { class: 'inner' },
       h('div', { class: 'grid2' },
         field(t('Nazwa PL'), textInput(service, 'namePl', onChange)),
@@ -111,9 +113,36 @@ export function renderSettings(root, ctx) {
       settings.profile[key] ? h('div', {}, h('button', { class: 'btn small', onClick: () => { settings.profile[key] = null; changed(); draw(); } }, t('Usuń logo'))) : ''));
   }
 
+  function professionCard() {
+    const en = uiLang() === 'en';
+    const choose = (id) => {
+      Object.assign(settings, applyProfession(settings, id));
+      changed();
+      draw();
+      toast(t('Ustawiono przykładowe usługi dla Twojego zawodu. Wpisz swoje ceny.'));
+    };
+    return h('section', { class: 'card' },
+      h('h2', {}, t('Twój zawód')),
+      h('p', { class: 'small muted' }, t('Wybierz, czym się zajmujesz. Dostaniesz przykładowe usługi i układ oferty dla swojej branży. Ceny, które już wpisałaś lub wpisałeś, zostają.')),
+      h('div', { class: 'chips' }, PROFESSIONS.map((p) => h('button', {
+        class: `chip ${settings.profession === p.id ? 'on' : ''}`, onClick: () => choose(p.id),
+      }, en ? p.labelEn : p.labelPl))));
+  }
+
+  function themePicker(p) {
+    const en = uiLang() === 'en';
+    return h('div', { class: 'stack', style: 'grid-column:1/-1' },
+      h('span', { class: 'small muted' }, t('Motyw kolorów aplikacji i PDF')),
+      h('div', { class: 'themes' }, THEMES.map((theme) => h('button', {
+        class: `theme ${p.dark === theme.dark && p.accent === theme.accent ? 'on' : ''}`,
+        'aria-label': en ? theme.nameEn : theme.namePl,
+        onClick: () => { p.dark = theme.dark; p.accent = theme.accent; ctx.applyTheme(); changed(); draw(); },
+      }, h('span', { class: 'swatch', style: `background:linear-gradient(135deg, ${theme.dark} 50%, ${theme.accent} 50%)` }), en ? theme.nameEn : theme.namePl))));
+  }
+
   function profileCard(logos) {
     const p = settings.profile;
-    const colour = (key, label) => field(label, h('input', { type: 'color', value: p[key], onInput: (e) => { p[key] = e.target.value; changed(); } }));
+    const colour = (key, label) => field(label, h('input', { type: 'color', value: p[key], onInput: (e) => { p[key] = e.target.value.toUpperCase(); ctx.applyTheme(); changed(); } }));
     return h('section', { class: 'card' },
       h('h2', {}, t('Profil firmy')),
       h('p', { class: 'small muted' }, t('Te dane pojawiają się w PDF, w wiadomościach i w podpisie.')),
@@ -125,6 +154,7 @@ export function renderSettings(root, ctx) {
         field(t('Waluta'), h('select', { onChange: (e) => { p.currency = e.target.value; setCurrency(p.currency); changed(); } },
           [['GBP', 'GBP'], ['EUR', 'EUR'], ['PLN', 'PLN']].map(([v, l]) => h('option', { value: v, selected: p.currency === v }, l)))),
         field(t('Rundy poprawek w cenie'), numberInput(p, 'includedRounds', changed, { min: '0', step: '1' })),
+        themePicker(p),
         colour('dark', t('Kolor ciemny w PDF')),
         colour('accent', t('Kolor akcentu w PDF')),
         logos,
@@ -197,6 +227,7 @@ export function renderSettings(root, ctx) {
     const secret = h('input', { readOnly: true, value: settings.linkSecret });
     page.replaceChildren(
       h('h1', {}, t('Ustawienia')),
+      professionCard(),
       profileCard(logos),
       h('section', { class: 'card' },
         h('h2', {}, t('Cennik')),

@@ -3,6 +3,7 @@ import { t } from '../i18n.js';
 import { h, claudeErrorText } from './dom.js';
 import { buildExtractPrompt, parseExtraction } from '../claude.js';
 import { newId, newQuote } from '../quote.js';
+import { starterSections } from '../professions.js';
 import { toISODate } from '../text.js';
 
 const infoSection = () => ({ id: newId(), type: 'info', included: '', files: '', time: '' });
@@ -19,6 +20,11 @@ function quoteFromExtraction(extraction, message) {
 }
 
 export function renderInbox(root, ctx) {
+  const fromScratch = () => {
+    const quote = newQuote();
+    quote.sections = starterSections(ctx.settings, quote.lang);
+    return quote;
+  };
   const { sample, settings, navigate } = ctx;
   const box = h('textarea', { id: 'client-message', rows: 10, value: ctx.inboxDraft, onInput: (e) => { ctx.inboxDraft = e.target.value; }, placeholder: t('Hej! Otwieram piekarnię w Aberdeen i potrzebuję logo i prostej strony…') });
   const error = h('p', { class: 'error', role: 'alert' });
@@ -66,7 +72,7 @@ export function renderInbox(root, ctx) {
     h('p', { class: 'muted' }, t('Mail, DM z Instagrama albo notatka z rozmowy. Claude rozpozna, czego klient potrzebuje, a Ty sprawdzisz ceny.')),
     box,
     error,
-    h('div', { class: 'row' }, readButton, h('button', { class: 'btn', onClick: () => navigate('desk', newQuote()) }, t('Zacznij od zera'))),
+    h('div', { class: 'row' }, readButton, h('button', { class: 'btn', onClick: () => navigate('desk', fromScratch()) }, t('Zacznij od zera'))),
     sample ? '' : h('p', { class: 'small muted' }, t('Dodaj swój klucz API w Ustawieniach, żeby Claude czytał wiadomości. Bez klucza uzupełnisz ofertę ręcznie.')),
   ));
 }

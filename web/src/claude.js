@@ -3,6 +3,12 @@
 import { stripDashes, addDays } from './text.js';
 import { newId, emptyItem, itemFromService, offerLines } from './quote.js';
 import { signatureFrom } from './profile.js';
+import { PROFESSIONS } from './professions.js';
+
+const professionName = (settings) => {
+  const p = PROFESSIONS.find((x) => x.id === settings.profession);
+  return p ? `a freelancer working as: ${p.labelEn}` : 'a creative freelancer';
+};
 
 function voice(profile) {
   const who = [profile.ownerName, profile.businessName && `who runs ${profile.businessName}`].filter(Boolean).join(', ') || 'a freelancer';
@@ -25,7 +31,7 @@ export function buildExtractPrompt(message, settings, today) {
     .map((p) => `${p.id}: ${p.namePl} / ${p.nameEn} (${p.category}, unit ${p.unit})`)
     .join('\n');
   const types = settings.clientTypes.map((c) => `${c.id}: ${c.labelEn}`).join('\n');
-  return `Read this enquiry sent to a creative freelancer and extract what the client wants. Today is ${today}.
+  return `Read this enquiry sent to ${professionName(settings)} and extract what the client wants. Today is ${today}.
 
 Price list ids:
 ${services}

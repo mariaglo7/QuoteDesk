@@ -4,6 +4,7 @@ import { createStore } from '../store.js';
 import { setCurrency } from '../text.js';
 import { createAi, readStoredKey, storeKey } from '../ai.js';
 import { hasProfile, displayName } from '../profile.js';
+import { uiThemeVars } from '../themes.js';
 import { h } from './dom.js';
 import { renderInbox } from './inbox.js';
 import { renderDesk } from './desk.js';
@@ -25,6 +26,14 @@ async function boot() {
   setUiLang(settings.uiLang ?? (navigator.language?.toLowerCase().startsWith('pl') ? 'pl' : 'en'));
   const use = (name) => (window.claude?.use ? window.claude.use(name) : Promise.resolve(null));
   setCurrency(settings.profile.currency);
+  const applyTheme = () => {
+    const vars = uiThemeVars(settings.profile);
+    for (const key of ['--theme-dark', '--theme-accent', '--theme-accent-ink', '--theme-accent-dark', '--theme-accent-soft']) {
+      if (vars[key]) document.documentElement.style.setProperty(key, vars[key]);
+      else document.documentElement.style.removeProperty(key);
+    }
+  };
+  applyTheme();
   const [sample, downloads] = await Promise.all([use('sample'), use('downloads')]);
 
   const nav = h('nav', { class: 'nav', 'aria-label': 'Menu' });
@@ -38,7 +47,7 @@ async function boot() {
   );
 
   const ctx = {
-    store, settings, downloads, toast, navigate, refreshBanners, leave: null, navToken: 0, inboxDraft: '',
+    store, settings, downloads, toast, navigate, refreshBanners, applyTheme, leave: null, navToken: 0, inboxDraft: '',
     isArtifact: Boolean(sample),
     sample: createAi({ sample, apiKey: readStoredKey() }),
     setApiKey(key) {

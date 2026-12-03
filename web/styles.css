@@ -2,8 +2,8 @@
 /* Palette: brown, grey and white with a blue main accent and a small pink second accent. Layout: brown top bar, one work area; Desk is two columns from 860px, tabs stacked below. */
 :root {
   --bg: #ffffff; --surface: #f4f4f5; --fg: #2b211d; --muted: #63636b; --line: #e4e4e7;
-  --bar: #2b211d; --bar-fg: #ffffff;
-  --accent: #1f3a5f; --accent-ink: #ffffff; --accent-soft: #e6ebf2;
+  --bar: var(--theme-dark, #2b211d); --bar-fg: #ffffff;
+  --accent: var(--theme-accent, #1f3a5f); --accent-ink: var(--theme-accent-ink, #ffffff); --accent-soft: var(--theme-accent-soft, #e6ebf2);
   --pink: #d9558f; --pink-soft: #fbe6ef;
   --ok: #1d7a4b; --warn: #8a4b00; --warn-soft: #ececee; --bad: #b3261e;
   --font: "Poppins", system-ui, sans-serif;
@@ -11,14 +11,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #18181b; --surface: #232326; --fg: #f3efec; --muted: #a9a9b0; --line: #36363b;
-    --bar: #120f0e; --accent: #8fb0d8; --accent-ink: #10131a; --accent-soft: #1f2a3d;
+    --bar: var(--theme-dark, #120f0e); --accent: var(--theme-accent-dark, #8fb0d8); --accent-ink: #10131a; --accent-soft: #1f2a3d;
     --pink: #ef8cb8; --pink-soft: #43262f; --ok: #8fe3b0; --warn: #ffc86b; --warn-soft: #2c2c30; --bad: #ff9c94;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #18181b; --surface: #232326; --fg: #f3efec; --muted: #a9a9b0; --line: #36363b;
-  --bar: #120f0e; --accent: #8fb0d8; --accent-ink: #10131a; --accent-soft: #1f2a3d;
+  --bar: var(--theme-dark, #120f0e); --accent: var(--theme-accent-dark, #8fb0d8); --accent-ink: #10131a; --accent-soft: #1f2a3d;
   --pink: #ef8cb8; --pink-soft: #43262f; --ok: #8fe3b0; --warn: #ffc86b; --warn-soft: #2c2c30; --bad: #ff9c94;
   color-scheme: dark;
 }
@@ -109,3 +109,7 @@ details > .inner { padding: 0 12px 12px; display: grid; gap: 10px; }
 .credit { text-align: center; font-size: 12px; color: var(--muted); padding-block: 8px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .credit a { color: inherit; }
 input[type="color"] { height: 40px; padding: 4px; cursor: pointer; }
+.themes { display: flex; flex-wrap: wrap; gap: 8px; }
+.theme { font: inherit; font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 99px; padding: 5px 12px 5px 5px; cursor: pointer; }
+.theme.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.swatch { width: 22px; height: 22px; border-radius: 50%; display: block; }
