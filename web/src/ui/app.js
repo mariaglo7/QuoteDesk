@@ -5,6 +5,7 @@ import { setCurrency } from '../text.js';
 import { createAi, readStoredKey, storeKey } from '../ai.js';
 import { hasProfile, displayName } from '../profile.js';
 import { uiThemeVars } from '../themes.js';
+import { shouldPlayIntro, playIntro } from './intro.js';
 import { h } from './dom.js';
 import { renderInbox } from './inbox.js';
 import { renderDesk } from './desk.js';
@@ -34,6 +35,7 @@ async function boot() {
     }
   };
   applyTheme();
+  if (shouldPlayIntro()) playIntro();
   const [sample, downloads] = await Promise.all([use('sample'), use('downloads')]);
 
   const nav = h('nav', { class: 'nav', 'aria-label': 'Menu' });

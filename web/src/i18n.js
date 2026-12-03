@@ -5,7 +5,7 @@ export const EN = {
   'Nowa wycena': 'New quote', 'Oferty': 'Offers', 'Ustawienia': 'Settings',
   'Główne': 'Main', 'Zapis tylko na tym urządzeniu.': 'Saved on this device only.',
   'Cennik ma tylko post i opiekę nad stroną. ': 'The price list only has a post and website care. ',
-  'Uzupełnij cennik': 'Complete the price list', 'Skopiowano': 'Copied', 'bez ceny': 'no price',
+  'Uzupełnij cennik': 'Complete the price list', 'Skopiowano': 'Copied', 'Pomiń': 'Skip', 'bez ceny': 'no price',
   'Ustawiono przykładowe usługi dla Twojego zawodu. Wpisz swoje ceny.': 'Example services for your profession are set. Enter your prices.',
   'Twój zawód': 'Your profession', 'Motyw kolorów aplikacji i PDF': 'Colour theme for the app and PDF',
   'Wybierz, czym się zajmujesz. Dostaniesz przykładowe usługi i układ oferty dla swojej branży. Ceny, które już wpisałaś lub wpisałeś, zostają.': 'Choose what you do. You get example services and an offer layout for your field. Prices you already entered are kept.',

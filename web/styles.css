@@ -113,3 +113,20 @@ input[type="color"] { height: 40px; padding: 4px; cursor: pointer; }
 .theme { font: inherit; font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 99px; padding: 5px 12px 5px 5px; cursor: pointer; }
 .theme.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .swatch { width: 22px; height: 22px; border-radius: 50%; display: block; }
+
+/* Intro: a desk, papers flying in, then the QuoteDesk card. */
+.intro { position: fixed; inset: 0; z-index: 50; background: var(--bar); overflow: hidden; cursor: pointer; }
+.intro-scene { position: absolute; left: 50%; top: 50%; width: min(640px, 92vw); transform: translate(-50%, -56%); }
+.intro-desk { display: block; width: 100%; height: auto; }
+.intro-screen { fill: var(--theme-accent, #1f3a5f); }
+.intro-paper { position: absolute; left: 50%; top: 50%; width: 108px; height: 146px; border-radius: 4px; background: #ffffff;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 22px, #e4e4e7 22px 23px); background-position: 0 26px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28); opacity: 0; }
+.intro-card { position: absolute; left: 50%; top: 50%; background: #ffffff; border-radius: 14px; padding: 30px 48px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); opacity: 0; transform: translate(-50%, -50%); }
+.intro-word { font-family: var(--font); font-weight: 600; font-size: clamp(34px, 8vw, 58px); line-height: 1; color: #2b211d; letter-spacing: -0.02em; white-space: nowrap; }
+.intro-word span { display: inline-block; }
+.intro-word .accent { color: var(--theme-accent, #1f3a5f); }
+.intro-dot { width: 0.18em; height: 0.18em; border-radius: 50%; background: var(--theme-accent, #1f3a5f); margin-left: 0.06em; }
+.intro-skip { position: absolute; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  font: inherit; font-size: 13px; color: #ffffff; background: transparent; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
