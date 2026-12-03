@@ -39,7 +39,7 @@ Maria observes and writes what happens, especially hesitations and errors, witho
 ## Setup notes
 
 - Use the website demo https://mariaglo7.github.io/QuoteDesk/ in a fresh browser profile or private window.
-- Claude features: P0 uses Maria's claude.ai version, where Claude runs on her plan. For P1 to P3 on the demo, either Maria enters an API key with a low spending limit for the session and removes it afterwards (Settings, Remove key), or the session runs without Claude (templates only) and this is reported as a limitation. Participants never type a real client's details.
+- Claude features: P0 uses Maria's claude.ai version, where Claude runs on her plan. For P1 and P2 on the demo, either Maria enters an API key with a low spending limit for the session and removes it afterwards (Settings, Remove key), or the session runs without Claude (templates only) and this is reported as a limitation. Participants never type a real client's details.
 - Online sessions: video call with screen sharing; the participant's screen is not recorded unless they agree.
 
 ## Data handling
