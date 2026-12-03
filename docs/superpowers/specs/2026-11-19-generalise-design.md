@@ -6,7 +6,7 @@ Approved by Maria in conversation on 19 November 2026.
 ## Why
 
 - Pitch feedback (15 October 2026): the app works, but it must help other people, not only Maria.
-- Maria's own account (`docs/evidence/01-problem-evidence-TEMPLATE.md`): the hardest parts are deciding a price without overcharging, losing clients who think "AI will do it", the time spent on market research, and turning everything into words.
+- Maria's own account (`docs/evidence/01-problem-evidence.md`): the hardest parts are deciding a price without overcharging, losing clients who think "AI will do it", the time spent on market research, and turning everything into words.
 
 ## Intended users
 
