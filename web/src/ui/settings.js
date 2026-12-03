@@ -35,21 +35,18 @@ function marketEditor(service, onChange) {
 
 function serviceEditor(service, onChange, remove) {
   return h('details', {},
-    h('summary', {}, `${(uiLang() === 'en' ? service.nameEn : service.namePl) || t('Nowa usługa')}, ${service.price ? formatMoney(service.price) : t('bez ceny')}`),
+    h('summary', {}, `${service.nameEn || service.namePl || t('Nowa usługa')}, ${service.price ? formatMoney(service.price) : t('bez ceny')}`),
     h('div', { class: 'inner' },
       h('div', { class: 'grid2' },
-        field(t('Nazwa PL'), textInput(service, 'namePl', onChange)),
-        field(t('Nazwa EN'), textInput(service, 'nameEn', onChange)),
+        field(t('Nazwa'), textInput(service, 'nameEn', onChange)),
         field(t('Cena bazowa'), numberInput(service, 'price', onChange)),
         field(t('Jednostka'), select(service, 'unit', UNITS, onChange)),
         field(t('Kategoria'), select(service, 'category', CATEGORIES, onChange)),
       ),
       h('div', { class: 'row' }, checkbox(service, 'applyMultiplier', t('Podlega mnożnikowi i ekspresowi'), onChange), checkbox(service, 'priceFrom', t('Cena „od”'), onChange)),
       h('div', { class: 'grid2' },
-        field(t('Opis PL'), textArea(service, 'descPl', onChange)),
-        field(t('Opis EN'), textArea(service, 'descEn', onChange)),
-        field(t('Punkty PL, jeden w linii'), linesArea(service, 'bulletsPl', onChange)),
-        field(t('Punkty EN, jeden w linii'), linesArea(service, 'bulletsEn', onChange)),
+        field(t('Opis'), textArea(service, 'descEn', onChange)),
+        field(t('Punkty, jeden w linii'), linesArea(service, 'bulletsEn', onChange)),
       ),
       marketEditor(service, onChange),
       h('div', { class: 'row end' }, h('button', { class: 'btn small', onClick: remove }, t('Usuń usługę'))),
@@ -57,7 +54,7 @@ function serviceEditor(service, onChange, remove) {
 }
 
 function termsEditor(settings, lang, onChange) {
-  return settings.terms[lang].map((term) => field(`${lang.toUpperCase()}: ${term.bold}`, textArea(term, 'text', onChange)));
+  return settings.terms[lang].map((term) => field(term.bold, textArea(term, 'text', onChange)));
 }
 
 export function renderSettings(root, ctx) {
@@ -258,11 +255,11 @@ export function renderSettings(root, ctx) {
       h('section', { class: 'card' },
         h('h2', {}, t('Teksty oferty')),
         h('p', { class: 'small muted' }, t('W tekście poprawek {extraRound} zamienia się na kwotę z ustawień.')),
-        termsEditor(settings, 'pl', changed), termsEditor(settings, 'en', changed),
+        termsEditor(settings, 'en', changed),
         h('div', { class: 'grid2' },
-          field(t('W cenie PL'), textArea(settings.infoCards.pl, 'included', changed)), field(t('W cenie EN'), textArea(settings.infoCards.en, 'included', changed)),
-          field(t('Pliki PL'), textArea(settings.infoCards.pl, 'files', changed)), field(t('Pliki EN'), textArea(settings.infoCards.en, 'files', changed)),
-          field(t('Instrukcja Hostingera PL, krok w linii'), textArea(settings, 'hostingerPl', changed)), field(t('Instrukcja Hostingera EN, krok w linii'), textArea(settings, 'hostingerEn', changed)),
+          field(t('W cenie'), textArea(settings.infoCards.en, 'included', changed)),
+          field(t('Pliki'), textArea(settings.infoCards.en, 'files', changed)),
+          field(t('Instrukcja Hostingera, krok w linii'), textArea(settings, 'hostingerEn', changed)),
         ),
       ),
       h('section', { class: 'card' },

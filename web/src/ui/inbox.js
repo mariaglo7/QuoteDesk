@@ -12,7 +12,8 @@ function quoteFromExtraction(extraction, message) {
   return {
     ...newQuote(),
     client: { name: extraction.name, company: extraction.company, email: '' },
-    lang: extraction.lang, address: extraction.address, clientTypeId: extraction.clientTypeId,
+    // QuoteDesk works in English only (Maria, 3 Dec 2026), whatever language the enquiry used.
+    lang: 'en', address: 'ty', clientTypeId: extraction.clientTypeId,
     rush: extraction.rush, deadline: extraction.deadline, budget: extraction.budget,
     sections: extraction.sections.length ? [...extraction.sections, infoSection()] : [],
     sourceMessage: message, missing: extraction.missing, highlights: extraction.highlights,

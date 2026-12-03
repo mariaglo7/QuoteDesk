@@ -28,7 +28,7 @@ University project: RGU CM3026 Autonomous Coding. The author stays responsible f
 - Prices are computed in `web/src/pricing.js`, never by Claude or in the UI.
 - Claude output is untrusted: parse it strictly (`web/src/claude.js`), pass text through `stripDashes`, and insert signed links in code, never through the model.
 - No em dash, en dash or spaced hyphen in any user facing text.
-- All UI text goes through `t()` in `web/src/i18n.js` with an English translation; the i18n test fails otherwise.
+- The app is English only: interface, client messages, PDF and offer page. UI text still goes through `t()` in `web/src/i18n.js` (Polish source key, English translation); the i18n test fails otherwise.
 - Render text with `textContent` or the `h()` helper, never `innerHTML`.
 - Never commit secrets, API keys, link secrets, `config.php`, real client names or messages.
 - Code, identifiers and comments in English.

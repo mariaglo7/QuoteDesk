@@ -3,7 +3,7 @@
 
 export const EN = {
   'Nowa wycena': 'New quote', 'Oferty': 'Offers', 'Ustawienia': 'Settings', 'Zapis tylko na tym urządzeniu.': 'Saved on this device only.',
-  'Uzupełnij cennik': 'Complete the price list', 'Skopiowano': 'Copied', 'Dodano przykładowe usługi. Wpisz swoje ceny.': 'Example services added. Enter your prices.', 'Twoje zawody': 'Your professions',
+  'Uzupełnij cennik': 'Complete the price list', 'Skopiowano': 'Copied', 'Instrukcja Hostingera, krok w linii': 'Hostinger guide, one step per line', 'Dodano przykładowe usługi. Wpisz swoje ceny.': 'Example services added. Enter your prices.', 'Twoje zawody': 'Your professions',
   'Zaznacz wszystko, czym się zajmujesz. Usługi z zaznaczonych zawodów łączą się w jeden cennik. Ceny, które już wpisałaś lub wpisałeś, zostają.': 'Select everything you do. Services from the selected professions join one price list. Prices you already entered are kept.', 'Pomiń': 'Skip', 'Wyceny i oferty dla freelancerów': 'Quotes and offers for freelancers', 'bez ceny': 'no price', 'Motyw kolorów aplikacji i PDF': 'Colour theme for the app and PDF',
   'Klucz API jest nieprawidłowy. Sprawdź go w Ustawieniach.': 'The API key is not valid. Check it in Settings.',
   'Claude odmówił odpowiedzi. Uzupełnij ten fragment ręcznie.': 'Claude declined to answer. Fill in this part by hand.',
@@ -45,17 +45,14 @@ export const EN = {
   
   // Settings
   'sztuka': 'item', 'podstrona': 'page', 'miesiąc': 'month', 'Branding': 'Branding', 'Druk': 'Print', 'Strona': 'Website', 'Social media': 'Social media', 'Opieka': 'Care', 'Inne': 'Other',
-  'Nowa usługa': 'New service', 'Nazwa PL': 'Name PL', 'Nazwa EN': 'Name EN', 'Cena bazowa': 'Base price', 'Jednostka': 'Unit', 'Kategoria': 'Category',
+  'Nowa usługa': 'New service', 'Cena bazowa': 'Base price', 'Jednostka': 'Unit', 'Kategoria': 'Category',
   'Podlega mnożnikowi i ekspresowi': 'Uses the multiplier and rush fee', 'Cena „od”': '"From" price',
-  'Opis PL': 'Description PL', 'Opis EN': 'Description EN', 'Punkty PL, jeden w linii': 'Points PL, one per line', 'Punkty EN, jeden w linii': 'Points EN, one per line',
   'Usuń usługę': 'Remove service',
   'Nie udało się zapisać. Spróbuj ponownie.': 'Saving failed. Try again.', 'Cennik': 'Price list',
   'Wpisz kwoty po obniżce. Opisy i punkty są opcjonalne, Claude je napisze przy ofercie.': 'Enter your current prices. Descriptions and points are optional, Claude writes them for each offer.',
   'Dodaj usługę': 'Add service', 'Mnożniki i zasady': 'Multipliers and rules', 'Ekspres (0.25 to +25%)': 'Rush fee (0.25 is +25%)',
   'Dodatkowa runda poprawek': 'Extra revision round', 'Rabat pakietowy (0.1 to 10%)': 'Bundle discount (0.1 is 10%)',
-  'Teksty oferty': 'Offer texts', 'W tekście poprawek {extraRound} zamienia się na kwotę z ustawień.': 'In the revisions text {extraRound} becomes the amount from Settings.',
-  'W cenie PL': 'Included PL', 'W cenie EN': 'Included EN', 'Pliki PL': 'Files PL', 'Pliki EN': 'Files EN',
-  'Instrukcja Hostingera PL, krok w linii': 'Hostinger guide PL, one step per line', 'Instrukcja Hostingera EN, krok w linii': 'Hostinger guide EN, one step per line', 'Link do oferty': 'Offer link', 'Adres strony z ofertami': 'Offer page address',
+  'Teksty oferty': 'Offer texts', 'W tekście poprawek {extraRound} zamienia się na kwotę z ustawień.': 'In the revisions text {extraRound} becomes the amount from Settings.', 'Link do oferty': 'Offer link', 'Adres strony z ofertami': 'Offer page address',
   'Klucz do podpisywania linków, wklej go do config.php na serwerze': 'Link signing key, paste it into config.php on the server',
   'Kopiuj klucz': 'Copy key', 'Zapisz ustawienia': 'Save settings',
   // Sections
@@ -81,8 +78,8 @@ export const EN = {
   'Klient zobaczy skrót oferty i przycisk „Chcę rozmawiać”. Pełne opisy są w PDF.': 'The client sees an offer summary and a "Let\'s talk" button. Full descriptions are in the PDF.',
   'Kopiuj link do oferty': 'Copy offer link', 'Najpierw dodaj sekcje i uzupełnij wszystkie ceny.': 'First add sections and fill in all prices.',
   'Wiadomość': 'Message', 'Link': 'Link', 'Nie udało się zapisać oferty.': 'The offer could not be saved.', 'Oznaczono jako wysłaną': 'Marked as sent',
-  'Oznacz jako wysłaną': 'Mark as sent', 'Wysłana': 'Sent', 'Wszystkie oferty': 'All offers', 'Polski': 'Polish', 'Angielski': 'English', 'Ty': 'Informal (ty)', 'Wy': 'Plural (wy)',
-  'Klient': 'Client', 'Firma': 'Company', 'Imię i nazwisko': 'Full name', 'Język oferty': 'Offer language', 'Forma zwrotu': 'Form of address',
+  'Oznacz jako wysłaną': 'Mark as sent', 'Wysłana': 'Sent', 'Wszystkie oferty': 'All offers',
+  'Klient': 'Client', 'Firma': 'Company', 'Imię i nazwisko': 'Full name',
   'Ekspres +{n}%': 'Rush +{n}%', 'Termin: {v}': 'Deadline: {v}', 'Budżet: {v}': 'Budget: {v}', 'Wiadomość od klienta': 'Client message', 'Czego brakuje:': 'What is missing:',
   'Etykieta': 'Label', 'Nie udało się dodać grafiki.': 'The image could not be added.', 'Okładka': 'Cover', 'Dodaj wiersz „Czego potrzebujecie”': 'Add a "What you need" row',
   'Grafika w ciemnym panelu, bez niej pokaże się Twoje logo': 'Image for the dark panel, without it your logo is shown', 'Usuń grafikę': 'Remove image',

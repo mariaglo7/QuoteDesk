@@ -1,5 +1,5 @@
 // Code written with help from Claude (Anthropic)
-import { t, uiLang, setUiLang } from '../i18n.js';
+import { t, setUiLang } from '../i18n.js';
 import { createStore } from '../store.js';
 import { setCurrency } from '../text.js';
 import { createAi, readStoredKey, storeKey } from '../ai.js';
@@ -24,7 +24,8 @@ function toast(text) {
 async function boot() {
   const store = await createStore();
   const settings = await store.getSettings();
-  setUiLang(settings.uiLang ?? (navigator.language?.toLowerCase().startsWith('pl') ? 'pl' : 'en'));
+  // The interface is English only; Polish source strings are translated through t().
+  setUiLang('en');
   const use = (name) => (window.claude?.use ? window.claude.use(name) : Promise.resolve(null));
   setCurrency(settings.profile.currency);
   const applyTheme = () => {
@@ -71,13 +72,6 @@ async function boot() {
 
   let current = { view: 'inbox', quote: null };
 
-  function switchLanguage() {
-    settings.uiLang = uiLang() === 'pl' ? 'en' : 'pl';
-    setUiLang(settings.uiLang);
-    store.saveSettings(settings).catch(() => {});
-    navigate(current.view, current.quote);
-  }
-
   async function navigate(view, quote = null) {
     await ctx.leave?.();
     ctx.leave = null;
@@ -85,7 +79,6 @@ async function boot() {
     current = { view, quote };
     nav.replaceChildren(
       ...VIEWS.map(([id, label]) => h('button', { class: id === view ? 'on' : '', onClick: () => navigate(id) }, t(label))),
-      h('button', { class: 'lang', 'aria-label': 'Language', onClick: switchLanguage }, uiLang() === 'pl' ? 'EN' : 'PL'),
     );
     main.replaceChildren();
     refreshBanners();

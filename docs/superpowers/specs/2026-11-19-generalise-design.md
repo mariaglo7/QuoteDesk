@@ -70,3 +70,13 @@ Accounts or a shared server for many users, payments, invoices, choosing a varia
 - Browser storage can be cleared: mitigated by Export.
 - Client messages go to Anthropic: README and Settings say so; users should remove sensitive data.
 - Value text can over-promise: prompt rules plus the user's review before sending.
+
+## Amendment, 3 December 2026: English only
+
+Maria decided that QuoteDesk works in English only. This replaces the bilingual interface and the per offer language choice in both specs.
+
+* The interface has no PL/EN switch; it is always English.
+* Every new offer, reply message, PDF and offer page is written in English, whatever language the client used.
+* The offer screen no longer has the "Offer language" and "Form of address" fields.
+* Settings show only the English fields for services, terms, info cards and the Hostinger guide.
+* Polish strings remain only as source keys inside `t()`; each has an English translation checked by the i18n test.

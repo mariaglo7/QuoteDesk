@@ -27,7 +27,7 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 
 ## How work was split and checked
 
-- Small tasks, each with a failing test written first, then the smallest change to pass it, then the whole test suite (`npm test`, now 188 tests).
+- Small tasks, each with a failing test written first, then the smallest change to pass it, then the whole test suite (`npm test`, now 189 tests).
 - Every task ended in its own commit, so each change can be inspected and reverted (42 commits).
 - Interface changes were checked in a real browser at phone and desktop width; PDF output was rendered and compared page by page with the reference offer; the PHP offer page was run on PHP 8.5 with signed test links.
 - Things that could not be verified were reported as such (for example real email delivery from Hostinger, and Claude inside the published artifact, which only Maria's account can run).
@@ -51,6 +51,7 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 | 3 Dec | Intro animation checked frame by frame: the desk was invisible (missing SVG namespace), off centre (animation replaced its positioning), and the overlay could stay forever in a background tab | Agent, from screenshots | Each fixed; the overlay now removes itself on a timer | (ed77e7f), (8c36011) |
 | 3 Dec | Maria wanted the intro slower and several professions at once (she is a web and graphic designer) | Maria | One pace setting for the whole sequence; professions became a multiple choice with merged price lists | (8c36011), (96ba111) |
 | 3 Dec | An electrical business was planned as an outside tester | Maria | Dropped: the app is for creative freelancers only | (ade2b5e) |
+| 3 Dec | Maria decided the app should be English only, for the interface, messages and PDF | Maria | Language switch and per offer language fields removed; offers always English; a test guards the default | this commit |
 
 ## What AI was not used for
 

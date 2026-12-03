@@ -9,7 +9,7 @@ export function newId() {
 export function newQuote(now = new Date()) {
   return {
     id: newId(), kind: 'quote', createdAt: now.toISOString(), sentAt: null, status: 'draft',
-    client: { name: '', company: '', email: '' }, lang: 'pl', address: 'ty',
+    client: { name: '', company: '', email: '' }, lang: 'en', address: 'ty',
     clientTypeId: 'sole', rush: false, deadline: null,
     needs: [], coverAssetId: null, sections: [], sourceMessage: '', missing: [], message: '',
   };

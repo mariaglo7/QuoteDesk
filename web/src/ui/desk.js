@@ -298,8 +298,6 @@ export function renderDesk(root, ctx, quote) {
   }
 
   function clientCard() {
-    const selectFor = (key, options) => h('select', { onChange: (e) => { quote[key] = e.target.value; changed(); } },
-      options.map(([value, label]) => h('option', { value, selected: quote[key] === value }, t(label))));
     const typeChips = h('div', { class: 'chips' });
     const drawChips = () => typeChips.replaceChildren(...settings.clientTypes.map((c) => h('button', {
       class: `chip ${quote.clientTypeId === c.id ? 'on' : ''}`,
@@ -311,8 +309,6 @@ export function renderDesk(root, ctx, quote) {
       h('div', { class: 'grid2' },
         field(t('Firma'), textInput(quote.client, 'company', changed)),
         field(t('Imię i nazwisko'), textInput(quote.client, 'name', changed)),
-        field(t('Język oferty'), selectFor('lang', [['pl', t('Polski')], ['en', t('Angielski')]])),
-        field(t('Forma zwrotu'), selectFor('address', [['ty', t('Ty')], ['wy', t('Wy')]])),
       ),
       typeChips,
       h('div', { class: 'row' },
