@@ -3,11 +3,11 @@
 import { stripDashes, addDays } from './text.js';
 import { newId, emptyItem, itemFromService, offerLines } from './quote.js';
 import { signatureFrom } from './profile.js';
-import { PROFESSIONS } from './professions.js';
+import { PROFESSIONS, chosenProfessions } from './professions.js';
 
 const professionName = (settings) => {
-  const p = PROFESSIONS.find((x) => x.id === settings.profession);
-  return p ? `a freelancer working as: ${p.labelEn}` : 'a creative freelancer';
+  const labels = chosenProfessions(settings).map((id) => PROFESSIONS.find((p) => p.id === id)?.labelEn).filter(Boolean);
+  return labels.length ? `a freelancer working as: ${labels.join(', ')}` : 'a creative freelancer';
 };
 
 function voice(profile) {

@@ -1,7 +1,7 @@
 // Code written with help from Claude (Anthropic)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROFESSIONS, applyProfession, starterSections } from '../web/src/professions.js';
+import { PROFESSIONS, applyProfessions, chosenProfessions, starterSections } from '../web/src/professions.js';
 import { DEFAULT_SETTINGS } from '../web/src/defaults.js';
 import { calcQuote } from '../web/src/pricing.js';
 
@@ -19,25 +19,52 @@ test('six creative professions, each with at least 4 unpriced bilingual services
 });
 
 test('applying a profession replaces example services and remembers the choice', () => {
-  const s = applyProfession(DEFAULT_SETTINGS, 'photo');
-  assert.equal(s.profession, 'photo');
+  const s = applyProfessions(DEFAULT_SETTINGS, ['photo']);
+  assert.deepEqual(s.professions, ['photo']);
   assert.ok(s.priceList.some((x) => x.id === 'photo-session'));
   assert.ok(!s.priceList.some((x) => x.id === 'logo'));
 });
 
 test('applying a profession keeps services the user already priced', () => {
   const mine = { ...DEFAULT_SETTINGS, priceList: DEFAULT_SETTINGS.priceList.map((x) => (x.id === 'logo' ? { ...x, price: 300 } : x)) };
-  const s = applyProfession(mine, 'social');
+  const s = applyProfessions(mine, ['social']);
   assert.equal(s.priceList.find((x) => x.id === 'logo').price, 300);
   assert.ok(s.priceList.some((x) => x.id === 'social-growth'));
 });
 
-test('unknown profession leaves settings unchanged', () => {
-  assert.equal(applyProfession(DEFAULT_SETTINGS, 'electrician'), DEFAULT_SETTINGS);
+test('unknown professions are ignored', () => {
+  assert.deepEqual(applyProfessions(DEFAULT_SETTINGS, ['electrician', 'web']).professions, ['web']);
+});
+
+test('several professions combine their services without duplicates', () => {
+  const s = applyProfessions(DEFAULT_SETTINGS, ['graphic', 'web']);
+  assert.ok(s.priceList.some((x) => x.id === 'logo'));
+  assert.ok(s.priceList.some((x) => x.id === 'website-page'));
+  assert.equal(new Set(s.priceList.map((x) => x.id)).size, s.priceList.length);
+});
+
+test('removing a profession drops its unpriced services but keeps priced ones', () => {
+  const both = applyProfessions(DEFAULT_SETTINGS, ['graphic', 'web']);
+  const priced = { ...both, priceList: both.priceList.map((x) => (x.id === 'flyer' ? { ...x, price: 90 } : x)) };
+  const s = applyProfessions(priced, ['web']);
+  assert.ok(!s.priceList.some((x) => x.id === 'logo'));
+  assert.equal(s.priceList.find((x) => x.id === 'flyer').price, 90);
+});
+
+test('an older single profession setting is still read', () => {
+  assert.deepEqual(chosenProfessions({ profession: 'photo' }), ['photo']);
+  assert.deepEqual(chosenProfessions({ professions: ['web', 'graphic'] }), ['web', 'graphic']);
+  assert.deepEqual(chosenProfessions({}), []);
+});
+
+test('a web and graphic designer starts with services from both', () => {
+  const sections = starterSections(applyProfessions(DEFAULT_SETTINGS, ['web', 'graphic']), 'pl');
+  const ids = sections.find((x) => x.type === 'services').items.map((i) => i.serviceId);
+  assert.ok(ids.includes('website-page') && ids.includes('logo'), ids.join());
 });
 
 test('social media starts with three monthly packages as options', () => {
-  const s = applyProfession(DEFAULT_SETTINGS, 'social');
+  const s = applyProfessions(DEFAULT_SETTINGS, ['social']);
   const sections = starterSections(s, 'pl');
   const options = sections.find((x) => x.type === 'options');
   assert.equal(options.items.length, 3);
@@ -47,7 +74,7 @@ test('social media starts with three monthly packages as options', () => {
 
 test('every profession starts with services, a value section and info cards', () => {
   for (const p of PROFESSIONS) {
-    const sections = starterSections(applyProfession(DEFAULT_SETTINGS, p.id), 'en');
+    const sections = starterSections(applyProfessions(DEFAULT_SETTINGS, [p.id]), 'en');
     assert.ok(sections.some((x) => (x.items ?? []).length > 0), p.id);
     assert.equal(sections.find((x) => x.type === 'value').title, 'What you gain');
     assert.equal(sections.at(-1).type, 'info');

@@ -72,12 +72,24 @@ export const PROFESSIONS = [
   },
 ];
 
-export function applyProfession(settings, professionId) {
-  const profession = PROFESSIONS.find((p) => p.id === professionId);
-  if (!profession) return settings;
+/** The chosen professions; also reads the older single `profession` setting. */
+export function chosenProfessions(settings) {
+  if (Array.isArray(settings.professions)) return settings.professions;
+  return settings.profession ? [settings.profession] : [];
+}
+
+/** Example services of every chosen profession, without duplicates; priced services always stay. */
+export function applyProfessions(settings, ids) {
+  const chosen = ids.filter((id) => PROFESSIONS.some((p) => p.id === id));
   const priced = settings.priceList.filter((s) => s.price !== null && s.price !== undefined);
-  const fresh = profession.services.filter((s) => !priced.some((p) => p.id === s.id)).map((s) => ({ ...s }));
-  return { ...settings, profession: professionId, priceList: [...priced, ...fresh] };
+  const fresh = [];
+  for (const profession of PROFESSIONS.filter((p) => chosen.includes(p.id))) {
+    for (const service of profession.services) {
+      if (!priced.some((p) => p.id === service.id) && !fresh.some((f) => f.id === service.id)) fresh.push({ ...service });
+    }
+  }
+  const { profession, ...rest } = settings;
+  return { ...rest, professions: chosen, priceList: [...priced, ...fresh] };
 }
 
 const valueTitle = (lang) => (lang === 'en' ? 'What you gain' : 'Co zyskujecie');
@@ -86,13 +98,20 @@ const valueTitle = (lang) => (lang === 'en' ? 'What you gain' : 'Co zyskujecie')
 export function starterSections(settings, lang) {
   const services = settings.priceList;
   const base = { eyebrow: '', title: '', intro: '', note: '' };
-  const monthly = services.filter((s) => s.unit === 'month').slice(0, 3);
+  const chosen = chosenProfessions(settings);
   const first = [];
-  if (settings.profession === 'social' && monthly.length === 3) {
-    const items = monthly.map((s) => itemFromService(s, lang));
+  const packages = ['social-start', 'social-growth', 'social-premium'].map((id) => services.find((s) => s.id === id)).filter(Boolean);
+  if (chosen.includes('social') && packages.length === 3) {
+    const items = packages.map((s) => itemFromService(s, lang));
     first.push({ id: newId(), type: 'options', ...base, recommendedId: items[1].id, items });
-  } else {
-    first.push({ id: newId(), type: 'services', ...base, items: services.slice(0, 2).map((s) => itemFromService(s, lang)) });
+  }
+  // One leading service from each other chosen profession, or the first two services when none is chosen.
+  const leads = PROFESSIONS.filter((p) => chosen.includes(p.id) && p.id !== 'social')
+    .map((p) => services.find((s) => p.services.some((x) => x.id === s.id)))
+    .filter(Boolean);
+  const picked = (leads.length ? leads : (chosen.length ? [] : services.slice(0, 2))).slice(0, 3);
+  if (picked.length || !first.length) {
+    first.push({ id: newId(), type: 'services', ...base, items: (picked.length ? picked : services.slice(0, 2)).map((s) => itemFromService(s, lang)) });
   }
   return [
     ...first,

@@ -192,6 +192,7 @@ test('parseValue rejects fewer than 3 points or bad input', async () => {
 });
 
 test('extract prompt names the freelancer profession when one is chosen', () => {
-  assert.match(buildExtractPrompt('Hej', { ...S, profession: 'photo' }, TODAY), /Photographer/);
+  assert.match(buildExtractPrompt('Hej', { ...S, professions: ['photo'] }, TODAY), /Photographer/);
+  assert.match(buildExtractPrompt('Hej', { ...S, professions: ['web', 'graphic'] }, TODAY), /Web designer, Graphic designer/);
   assert.match(buildExtractPrompt('Hej', S, TODAY), /creative freelancer/);
 });

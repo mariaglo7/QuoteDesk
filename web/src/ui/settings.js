@@ -5,7 +5,7 @@ import { newId } from '../quote.js';
 import { setCurrency, toISODate, formatMoney } from '../text.js';
 import { makeBackup, readBackup } from '../backup.js';
 import { readStoredKey } from '../ai.js';
-import { PROFESSIONS, applyProfession } from '../professions.js';
+import { PROFESSIONS, applyProfessions, chosenProfessions } from '../professions.js';
 import { THEMES } from '../themes.js';
 
 const UNITS = [['item', 'sztuka'], ['page', 'podstrona'], ['month', 'miesiąc']];
@@ -115,17 +115,20 @@ export function renderSettings(root, ctx) {
 
   function professionCard() {
     const en = uiLang() === 'en';
-    const choose = (id) => {
-      Object.assign(settings, applyProfession(settings, id));
+    const chosen = chosenProfessions(settings);
+    const toggle = (id) => {
+      const next = chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id];
+      Object.assign(settings, applyProfessions(settings, next));
+      if (!next.length) delete settings.professions;
       changed();
       draw();
-      toast(t('Ustawiono przykładowe usługi dla Twojego zawodu. Wpisz swoje ceny.'));
+      if (next.length > chosen.length) toast(t('Dodano przykładowe usługi. Wpisz swoje ceny.'));
     };
     return h('section', { class: 'card' },
-      h('h2', {}, t('Twój zawód')),
-      h('p', { class: 'small muted' }, t('Wybierz, czym się zajmujesz. Dostaniesz przykładowe usługi i układ oferty dla swojej branży. Ceny, które już wpisałaś lub wpisałeś, zostają.')),
-      h('div', { class: 'chips' }, PROFESSIONS.map((p) => h('button', {
-        class: `chip ${settings.profession === p.id ? 'on' : ''}`, onClick: () => choose(p.id),
+      h('h2', {}, t('Twoje zawody')),
+      h('p', { class: 'small muted' }, t('Zaznacz wszystko, czym się zajmujesz. Usługi z zaznaczonych zawodów łączą się w jeden cennik. Ceny, które już wpisałaś lub wpisałeś, zostają.')),
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('Twoje zawody') }, PROFESSIONS.map((p) => h('button', {
+        class: `chip ${chosen.includes(p.id) ? 'on' : ''}`, 'aria-pressed': String(chosen.includes(p.id)), onClick: () => toggle(p.id),
       }, en ? p.labelEn : p.labelPl))));
   }
 
