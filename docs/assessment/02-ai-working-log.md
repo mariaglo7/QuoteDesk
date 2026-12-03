@@ -51,7 +51,7 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 | 3 Dec | Intro animation checked frame by frame: the desk was invisible (missing SVG namespace), off centre (animation replaced its positioning), and the overlay could stay forever in a background tab | Agent, from screenshots | Each fixed; the overlay now removes itself on a timer | (ed77e7f), (8c36011) |
 | 3 Dec | Maria wanted the intro slower and several professions at once (she is a web and graphic designer) | Maria | One pace setting for the whole sequence; professions became a multiple choice with merged price lists | (8c36011), (96ba111) |
 | 3 Dec | An electrical business was planned as an outside tester | Maria | Dropped: the app is for creative freelancers only | (ade2b5e) |
-| 3 Dec | Maria decided the app should be English only, for the interface, messages and PDF | Maria | Language switch and per offer language fields removed; offers always English; a test guards the default | this commit |
+| 3 Dec | Maria decided the app should be English only, for the interface, messages and PDF | Maria | Language switch and per offer language fields removed; offers always English; a test guards the default | (879b365) |
 
 ## What AI was not used for
 
