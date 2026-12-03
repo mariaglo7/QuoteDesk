@@ -20,6 +20,13 @@ function loadScript(src) {
   });
 }
 
+let pdfLib = null;
+/** jsPDF loads only when the first PDF is made, so it never delays opening the app. */
+export function loadJsPdf() {
+  pdfLib ??= loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(() => window.jspdf.jsPDF);
+  return pdfLib;
+}
+
 let viewer = null;
 /** pdf.js with its worker loaded as a plain script, because the artifact frame refuses other worker origins. */
 export function loadPdfViewer() {

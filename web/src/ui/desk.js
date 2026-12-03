@@ -2,7 +2,7 @@
 import { t, uiLang } from '../i18n.js';
 import { h, field, textInput, textArea, copyText, debounce, claudeErrorText } from './dom.js';
 import { renderSections, paintPrices } from './sections.js';
-import { loadPdfAssets, loadPdfViewer } from './pdfAssets.js';
+import { loadPdfAssets, loadPdfViewer, loadJsPdf } from './pdfAssets.js';
 import { calcQuote, freezePrices } from '../pricing.js';
 import { renderOfferPdf } from '../pdf/render.js';
 import { buildCopyPrompt, parseCopy, buildMessagePrompt, insertLink, buildValuePrompt, parseValue } from '../claude.js';
@@ -116,7 +116,7 @@ export function renderDesk(root, ctx, quote) {
       logoDark: await store.coverDataUrl(settings.profile.logoDark),
     };
     return renderOfferPdf({
-      jsPDF: window.jspdf.jsPDF, fonts, coverImage: await store.coverDataUrl(quote.coverAssetId),
+      jsPDF: await loadJsPdf(), fonts, coverImage: await store.coverDataUrl(quote.coverAssetId),
       quote, totals, settings: { ...settings, profile }, offerUrl: await offerUrl(), today: offerDay(), report: lastReport,
     });
   }
