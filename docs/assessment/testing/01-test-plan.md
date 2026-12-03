@@ -20,9 +20,8 @@ Each question maps to a success criterion in `docs/superpowers/specs/2026-11-19-
 |---|---|---|
 | P0 | Maria, on a real enquiry | Primary user; baseline comparison with her past quotes |
 | P1, P2 | 1 or 2 creative freelancers (design, photography, social media, web) | The intended users |
-| P3 | An electrical business | Outside the target group: shows how far the app generalises and where it stops |
 
-Use codes, never names. P3 results are reported separately as a boundary test.
+Use codes, never names. The app is only for creative freelancers, so every participant is one (decision by Maria, 3 December 2026; an electrical business considered earlier was dropped).
 
 ## Session (about 20 to 25 minutes)
 

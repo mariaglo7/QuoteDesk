@@ -9,7 +9,6 @@ Fill in only from real sessions. Leave a cell empty rather than guess.
 | P0 | Maria (example enquiry, not a real one) | 19 Nov 2026 | not measured (already configured) | | 7 (message ready in under 5) | not given as a number | not given as a number | yes, as is | |
 | P1 | Creative freelancer (social media manager, recruited) | | | | | | | | |
 | P2 | Creative freelancer | | | | | | | | |
-| P3 | Electrical business (boundary, recruited) | | | | | | | | |
 
 ## Observations per session
 
@@ -29,12 +28,6 @@ All points are Maria's own answers (English translation of her messages, 19 Nove
 - Confusing or missing:
 
 ### P2
-- What happened:
-- Errors or hesitations:
-- Most useful:
-- Confusing or missing:
-
-### P3
 - What happened:
 - Errors or hesitations:
 - Most useful:
