@@ -16,7 +16,9 @@ test('reference totals match the reference offer', () => {
   assert.deepEqual(T.bundles.b3, { fullPrice: 834, price: 749 });
 });
 
-test('round trip keeps polish text', async () => {
+test('round trip keeps every field, accented text included', async () => {
+  const accented = { ...P, company: 'Crème Brûlée Café' };
+  assert.deepEqual(await decodeOffer(await encodeOffer(accented)), accented);
   assert.deepEqual(await decodeOffer(await encodeOffer(P)), P);
 });
 
@@ -51,7 +53,7 @@ test('garbage payload is rejected', async () => {
 test('url parses back', async () => {
   const e = await encodeOffer(P);
   const sig = await signPayload(e, K);
-  const url = buildOfferUrl('https://designbymaria.co.uk/oferta/', e, sig);
+  const url = buildOfferUrl('https://example.com/offer/', e, sig);
   assert.deepEqual(parseOfferUrl(new URL(url).hash), { encoded: e, sig });
 });
 
@@ -67,15 +69,19 @@ test('reference sized offer url under 2000 chars', async () => {
 
 test('payload has names and prices but no descriptions', () => {
   const json = JSON.stringify(P);
-  assert.ok(json.includes('Katalog z nowymi zdjęciami'));
+  assert.ok(json.includes('Catalogue with new photos'));
   assert.ok(json.includes('749'));
-  assert.ok(!json.includes('Nowy układ wszystkich stron'));
-  assert.ok(!json.includes('Założenie i pełne'));
+  assert.ok(!json.includes('A new layout for every page'));
+  assert.ok(!json.includes('Setting up and fully completing'));
 });
 
 test('payload leaves out the source message', () => {
   const p = makeOfferPayload({ ...REFERENCE, sourceMessage: 'SECRET NOTE' }, T, S, '2026-10-22');
   assert.ok(!JSON.stringify(p).includes('SECRET NOTE'));
+});
+
+test('payload carries no language field', () => {
+  assert.equal('lang' in P, false);
 });
 
 test('payload carries the brand name, accent and currency', () => {
@@ -85,7 +91,7 @@ test('payload carries the brand name, accent and currency', () => {
 test('offer page money follows the currency', async () => {
   const { formatOfferMoney } = await import('../web/src/offerLink.js');
   assert.equal(formatOfferMoney(1110, 'GBP'), '£1,110');
-  assert.equal(formatOfferMoney(1110, 'EUR'), '1110 €');
-  assert.equal(formatOfferMoney(12500, 'PLN'), '12 500 zł');
+  assert.equal(formatOfferMoney(1110, 'EUR'), '€1,110');
+  assert.equal(formatOfferMoney(12500, 'PLN'), 'PLN 12,500');
   assert.equal(formatOfferMoney(35, undefined), '£35');
 });

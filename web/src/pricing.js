@@ -102,3 +102,18 @@ export function calcQuote(quote, settings) {
     hasPrint: categories.has('print'),
   };
 }
+
+/** The total under a services section: one-off and monthly lines kept apart, computed from the item prices. */
+export function sectionTotal(section, totals) {
+  const total = { oneOff: 0, monthly: 0, priceFrom: false, complete: true };
+  for (const item of section.items ?? []) {
+    const priced = totals.items[item.id];
+    if (!priced || priced.lineTotal === null) {
+      total.complete = false;
+      continue;
+    }
+    total[priced.monthly ? 'monthly' : 'oneOff'] += priced.lineTotal;
+    total.priceFrom ||= priced.priceFrom;
+  }
+  return total;
+}

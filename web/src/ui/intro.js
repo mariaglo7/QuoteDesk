@@ -103,7 +103,7 @@ function centreOf(el) {
 
 function buildCard() {
   const word = h('div', { class: 'intro-word' }, 'Quote', h('span', { class: 'accent' }, 'Desk'), h('span', { class: 'intro-dot' }));
-  const line = h('p', { class: 'intro-line' }, t('Wyceny i oferty dla freelancerów'));
+  const line = h('p', { class: 'intro-line' }, t('Quotes and offers for freelancers'));
   return { card: h('div', { class: 'intro-card' }, word, line), word, line };
 }
 
@@ -120,7 +120,7 @@ export function playIntro() {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const sheets = SHEETS.map(() => h('div', { class: 'intro-sheet' }));
     const { card, word, line } = buildCard();
-    const skip = h('button', { class: 'intro-skip', type: 'button' }, t('Pomiń'));
+    const skip = h('button', { class: 'intro-skip', type: 'button' }, t('Skip'));
     const svg = new DOMParser().parseFromString(DESK_SVG, 'image/svg+xml').documentElement;
     const scene = h('div', { class: 'intro-scene' }, document.importNode(svg, true));
     const overlay = h('div', { class: 'intro', role: 'presentation' }, ...(reduced ? [] : [scene, ...sheets]), card, skip);

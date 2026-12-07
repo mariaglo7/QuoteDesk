@@ -14,7 +14,7 @@ export const TEST_SETTINGS = {
   },
   offerBaseUrl: 'https://northlight.example/offer/',
   priceList: [
-    { id: 'post', namePl: 'Post w social media', nameEn: 'Social media post', descPl: 'Grafika i opis.', descEn: 'Graphic and caption.', bulletsPl: [], bulletsEn: [], price: 35, priceFrom: false, unit: 'item', category: 'social', applyMultiplier: false },
-    { id: 'care', namePl: 'Opieka nad stroną', nameEn: 'Website care', descPl: 'Aktualizacje.', descEn: 'Updates.', bulletsPl: [], bulletsEn: [], price: 50, priceFrom: false, unit: 'month', category: 'care', applyMultiplier: false },
+    { id: 'post', nameEn: 'Social media post', descEn: 'Graphic and caption.', bulletsEn: [], price: 35, priceFrom: false, unit: 'item', category: 'social', applyMultiplier: false },
+    { id: 'care', nameEn: 'Website care', descEn: 'Updates.', bulletsEn: [], price: 50, priceFrom: false, unit: 'month', category: 'care', applyMultiplier: false },
   ],
 };

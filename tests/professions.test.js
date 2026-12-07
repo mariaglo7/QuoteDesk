@@ -5,14 +5,15 @@ import { PROFESSIONS, applyProfessions, chosenProfessions, starterSections } fro
 import { DEFAULT_SETTINGS } from '../web/src/defaults.js';
 import { calcQuote } from '../web/src/pricing.js';
 
-test('six creative professions, each with at least 4 unpriced bilingual services', () => {
+test('six creative professions, each with at least 4 unpriced English services', () => {
   assert.deepEqual(PROFESSIONS.map((p) => p.id), ['graphic', 'web', 'photo', 'social', 'copy', 'video']);
   for (const p of PROFESSIONS) {
-    assert.ok(p.labelPl && p.labelEn, p.id);
+    assert.ok(p.labelEn && Object.keys(p).every((k) => !k.endsWith('Pl')), p.id);
     assert.ok(p.services.length >= 4, p.id);
     for (const s of p.services) {
       assert.equal(s.price, null, `${p.id}/${s.id}`);
-      assert.ok(s.namePl && s.nameEn && s.descPl && s.descEn, `${p.id}/${s.id}`);
+      assert.ok(s.nameEn && s.descEn, `${p.id}/${s.id}`);
+      assert.ok(Object.keys(s).every((k) => !k.endsWith('Pl')), `${p.id}/${s.id}`);
     }
     assert.equal(new Set(p.services.map((s) => s.id)).size, p.services.length, p.id);
   }
@@ -58,14 +59,14 @@ test('an older single profession setting is still read', () => {
 });
 
 test('a web and graphic designer starts with services from both', () => {
-  const sections = starterSections(applyProfessions(DEFAULT_SETTINGS, ['web', 'graphic']), 'pl');
+  const sections = starterSections(applyProfessions(DEFAULT_SETTINGS, ['web', 'graphic']));
   const ids = sections.find((x) => x.type === 'services').items.map((i) => i.serviceId);
   assert.ok(ids.includes('website-page') && ids.includes('logo'), ids.join());
 });
 
 test('social media starts with three monthly packages as options', () => {
   const s = applyProfessions(DEFAULT_SETTINGS, ['social']);
-  const sections = starterSections(s, 'pl');
+  const sections = starterSections(s);
   const options = sections.find((x) => x.type === 'options');
   assert.equal(options.items.length, 3);
   assert.equal(options.recommendedId, options.items[1].id);
@@ -74,7 +75,7 @@ test('social media starts with three monthly packages as options', () => {
 
 test('every profession starts with services, a value section and info cards', () => {
   for (const p of PROFESSIONS) {
-    const sections = starterSections(applyProfessions(DEFAULT_SETTINGS, [p.id]), 'en');
+    const sections = starterSections(applyProfessions(DEFAULT_SETTINGS, [p.id]));
     assert.ok(sections.some((x) => (x.items ?? []).length > 0), p.id);
     assert.equal(sections.find((x) => x.type === 'value').title, 'What you gain');
     assert.equal(sections.at(-1).type, 'info');

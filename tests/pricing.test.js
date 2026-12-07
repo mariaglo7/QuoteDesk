@@ -1,7 +1,7 @@
 // Code written with help from Claude (Anthropic)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roundUp5, bundlePrice, priceItem, calcQuote, freezePrices, marketPosition } from '../web/src/pricing.js';
+import { roundUp5, bundlePrice, priceItem, calcQuote, freezePrices, marketPosition, sectionTotal } from '../web/src/pricing.js';
 import { DEFAULT_SETTINGS } from '../web/src/defaults.js';
 import { TEST_SETTINGS } from './fixtures/settings.js';
 
@@ -9,11 +9,11 @@ const S = {
   ...TEST_SETTINGS,
   priceList: [
     ...TEST_SETTINGS.priceList,
-    { id: 'logo', namePl: 'Logo', nameEn: 'Logo', price: 200, priceFrom: false, unit: 'item', category: 'branding', applyMultiplier: true },
-    { id: 'flyer', namePl: 'Ulotka', nameEn: 'Flyer', price: 75, priceFrom: false, unit: 'item', category: 'print', applyMultiplier: true },
-    { id: 'page', namePl: 'Podstrona', nameEn: 'Page', price: 120, priceFrom: false, unit: 'page', category: 'website', applyMultiplier: false },
-    { id: 'refresh', namePl: 'Odświeżenie', nameEn: 'Refresh', price: 250, priceFrom: true, unit: 'item', category: 'other', applyMultiplier: false },
-    { id: 'social', namePl: 'Start', nameEn: 'Start', price: 199, priceFrom: false, unit: 'month', category: 'social', applyMultiplier: false },
+    { id: 'logo', nameEn: 'Logo', price: 200, priceFrom: false, unit: 'item', category: 'branding', applyMultiplier: true },
+    { id: 'flyer', nameEn: 'Flyer', price: 75, priceFrom: false, unit: 'item', category: 'print', applyMultiplier: true },
+    { id: 'page', nameEn: 'Page', price: 120, priceFrom: false, unit: 'page', category: 'website', applyMultiplier: false },
+    { id: 'refresh', nameEn: 'Refresh', price: 250, priceFrom: true, unit: 'item', category: 'other', applyMultiplier: false },
+    { id: 'social', nameEn: 'Start', price: 199, priceFrom: false, unit: 'month', category: 'social', applyMultiplier: false },
   ],
 };
 const item = (serviceId, extra = {}) => ({ id: `i_${serviceId}`, serviceId, name: serviceId, qty: 1, unitPriceOverride: null, ...extra });
@@ -190,4 +190,21 @@ test('defaults name nobody', () => {
   assert.equal(DEFAULT_SETTINGS.profile.accent, '#1F3A5F');
   assert.equal(DEFAULT_SETTINGS.profile.currency, 'GBP');
   assert.equal(DEFAULT_SETTINGS.offerBaseUrl, '');
+});
+
+test('section total adds every service line, including quantities and the client multiplier', () => {
+  const q = servicesQuote([item('logo'), item('flyer', { qty: 2 }), item('page', { qty: 3 })], { clientTypeId: 'local' });
+  const totals = calcQuote(q, S);
+  assert.deepEqual(sectionTotal(q.sections[0], totals), { oneOff: 240 + 2 * 90 + 3 * 120, monthly: 0, priceFrom: false, complete: true });
+});
+
+test('section total keeps monthly services apart and carries a "from" price', () => {
+  const q = servicesQuote([item('logo'), item('refresh'), item('social')]);
+  const total = sectionTotal(q.sections[0], calcQuote(q, S));
+  assert.deepEqual(total, { oneOff: 450, monthly: 199, priceFrom: true, complete: true });
+});
+
+test('section total is incomplete while a price is missing', () => {
+  const q = servicesQuote([item('logo'), item('unknown')]);
+  assert.equal(sectionTotal(q.sections[0], calcQuote(q, S)).complete, false);
 });

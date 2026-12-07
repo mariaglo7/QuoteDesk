@@ -1,5 +1,5 @@
 // Code written with help from Claude (Anthropic)
-import { t, setUiLang } from '../i18n.js';
+import { t } from '../i18n.js';
 import { createStore } from '../store.js';
 import { setCurrency } from '../text.js';
 import { createAi, readStoredKey, storeKey } from '../ai.js';
@@ -13,7 +13,7 @@ import { renderQuotes } from './quotes.js';
 import { renderSettings } from './settings.js';
 
 const app = document.getElementById('app');
-const VIEWS = [['inbox', 'Nowa wycena'], ['quotes', 'Oferty'], ['settings', 'Ustawienia']];
+const VIEWS = [['inbox', 'New quote'], ['quotes', 'Offers'], ['settings', 'Settings']];
 
 function toast(text) {
   const el = h('div', { class: 'toast', role: 'status' }, text);
@@ -24,8 +24,6 @@ function toast(text) {
 async function boot() {
   const store = await createStore();
   const settings = await store.getSettings();
-  // The interface is English only; Polish source strings are translated through t().
-  setUiLang('en');
   const use = (name) => (window.claude?.use ? window.claude.use(name) : Promise.resolve(null));
   setCurrency(settings.profile.currency);
   const applyTheme = () => {
@@ -64,9 +62,9 @@ async function boot() {
     const pricedServices = settings.priceList.filter((p) => p.price).length;
     document.querySelector('.brand').textContent = displayName(settings.profile);
     banners.replaceChildren(
-      store.mode === 'local' ? h('div', { class: 'banner' }, t('Zapis tylko na tym urządzeniu.')) : '',
-      !hasProfile(settings.profile) ? h('div', { class: 'banner' }, t('Uzupełnij profil firmy, żeby oferty miały Twoje dane. '), h('button', { class: 'btn link', onClick: () => navigate('settings') }, t('Otwórz Ustawienia'))) : '',
-      pricedServices === 0 ? h('div', { class: 'banner' }, t('Cennik nie ma jeszcze cen. '), h('button', { class: 'btn link', onClick: () => navigate('settings') }, t('Uzupełnij cennik'))) : '',
+      store.mode === 'local' ? h('div', { class: 'banner' }, t('Saved on this device only.')) : '',
+      !hasProfile(settings.profile) ? h('div', { class: 'banner' }, t('Fill in your business profile so offers carry your details. '), h('button', { class: 'btn link', onClick: () => navigate('settings') }, t('Open Settings'))) : '',
+      pricedServices === 0 ? h('div', { class: 'banner' }, t('Your price list has no prices yet. '), h('button', { class: 'btn link', onClick: () => navigate('settings') }, t('Complete the price list'))) : '',
     );
   }
 
@@ -93,5 +91,5 @@ async function boot() {
 }
 
 boot().catch(() => {
-  app.replaceChildren(h('p', { class: 'boot error' }, t('Nie udało się uruchomić aplikacji. Odśwież stronę.')));
+  app.replaceChildren(h('p', { class: 'boot error' }, t('The app could not start. Refresh the page.')));
 });

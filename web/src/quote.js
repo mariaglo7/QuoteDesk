@@ -9,7 +9,7 @@ export function newId() {
 export function newQuote(now = new Date()) {
   return {
     id: newId(), kind: 'quote', createdAt: now.toISOString(), sentAt: null, status: 'draft',
-    client: { name: '', company: '', email: '' }, lang: 'en', address: 'ty',
+    client: { name: '', company: '', email: '' },
     clientTypeId: 'sole', rush: false, deadline: null,
     needs: [], coverAssetId: null, sections: [], sourceMessage: '', missing: [], message: '',
   };
@@ -22,35 +22,33 @@ export function emptyItem(extra = {}) {
   };
 }
 
-export function itemFromService(service, lang, qty = 1) {
-  const en = lang === 'en';
-  const pick = (english, polish) => (en ? english || polish : polish || english);
-  const bullets = en ? service.bulletsEn : service.bulletsPl;
-  const otherBullets = en ? service.bulletsPl : service.bulletsEn;
+export function itemFromService(service, qty = 1) {
   return emptyItem({
     serviceId: service.id,
-    name: pick(service.nameEn, service.namePl),
-    description: pick(service.descEn, service.descPl) ?? '',
-    bullets: [...(bullets?.length ? bullets : otherBullets ?? [])],
+    name: service.nameEn ?? '',
+    description: service.descEn ?? '',
+    bullets: [...(service.bulletsEn ?? [])],
     qty,
   });
 }
 
 /** Short "name: price" lines for messages. */
-export function offerLines(quote, totals) {
-  const en = quote.lang === 'en';
-  const from = en ? 'from ' : 'od ';
-  const perMonth = en ? '/month' : '/mies.';
-  const lines = [];
+/** Every priced service and bundle in the offer, with its amount already formatted. Prices come from pricing.js. */
+export function offerItems(quote, totals) {
+  const list = [];
   for (const section of quote.sections) {
     for (const item of section.items ?? []) {
       const priced = totals.items[item.id];
       if (priced.lineTotal === null) continue;
-      lines.push(`${item.name}: ${priced.priceFrom ? from : ''}${formatMoney(priced.lineTotal)}${priced.monthly ? perMonth : ''}`);
+      list.push({ name: item.name, amount: formatMoney(priced.lineTotal), from: priced.priceFrom, monthly: priced.monthly, item });
     }
     for (const bundle of section.bundles ?? []) {
-      lines.push(`${bundle.name}: ${formatMoney(totals.bundles[bundle.id].price)}`);
+      list.push({ name: bundle.name, amount: formatMoney(totals.bundles[bundle.id].price), from: false, monthly: false, bundle });
     }
   }
-  return lines;
+  return list;
+}
+
+export function offerLines(quote, totals) {
+  return offerItems(quote, totals).map((i) => `${i.name}: ${i.from ? 'from ' : ''}${i.amount}${i.monthly ? '/month' : ''}`);
 }

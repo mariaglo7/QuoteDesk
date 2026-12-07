@@ -2,20 +2,11 @@
 import { parseOfferUrl, decodeOffer, formatOfferMoney } from './offer.js';
 
 const TEXT = {
-  pl: {
-    title: 'Oferta dla', forPerson: 'Dla:', valid: 'Oferta ważna do', from: 'od', month: '/ mies.', recommended: 'Polecam',
-    invalid: 'Ten link jest nieprawidłowy', invalidHelp: 'Odpisz na wiadomość z ofertą, a wyślę link jeszcze raz.',
-    expired: 'Oferta wygasła', expiredHelp: 'Odpisz na wiadomość z ofertą, a przygotuję aktualną.',
-    ask: 'Pełny opis znajdziesz w PDF. Masz pytania albo chcesz ruszać?', button: 'Chcę rozmawiać',
-    thanks: 'Dziękuję! Odezwę się najszybciej, jak to możliwe.', error: 'Nie udało się wysłać. Odpisz proszę na wiadomość z ofertą.',
-  },
-  en: {
-    title: 'Offer for', forPerson: 'For:', valid: 'Offer valid until', from: 'from', month: '/ month', recommended: 'Recommended',
-    invalid: 'This link is invalid', invalidHelp: 'Reply to the message with the offer and I will send the link again.',
-    expired: 'This offer has expired', expiredHelp: 'Reply to the message with the offer and I will prepare an up to date one.',
-    ask: 'You will find the full details in the PDF. Any questions, or ready to start?', button: "Let's talk",
-    thanks: 'Thank you! I will get back to you as soon as I can.', error: 'That did not work. Please reply to the message with the offer.',
-  },
+  title: 'Offer for', forPerson: 'For:', valid: 'Offer valid until', from: 'from', month: '/ month', recommended: 'Recommended',
+  invalid: 'This link is invalid', invalidHelp: 'Reply to the message with the offer and I will send the link again.',
+  expired: 'This offer has expired', expiredHelp: 'Reply to the message with the offer and I will prepare an up to date one.',
+  ask: 'You will find the full details in the PDF. Any questions, or ready to start?', button: "Let's talk",
+  thanks: 'Thank you! I will get back to you as soon as I can.', error: 'That did not work. Please reply to the message with the offer.',
 };
 
 const root = document.getElementById('offer');
@@ -87,17 +78,17 @@ function render(offer, link, t) {
 async function start() {
   const link = parseOfferUrl(location.hash);
   if (!link) {
-    message(TEXT.pl.invalid, TEXT.pl.invalidHelp);
+    message(TEXT.invalid, TEXT.invalidHelp);
     return;
   }
   let offer;
   try {
     offer = await decodeOffer(link.encoded);
   } catch {
-    message(TEXT.pl.invalid, TEXT.pl.invalidHelp);
+    message(TEXT.invalid, TEXT.invalidHelp);
     return;
   }
-  const t = TEXT[offer.lang] ?? TEXT.pl;
+  const t = TEXT;
   currency = offer.brand?.currency || 'GBP';
   const accent = offer.brand?.accent ?? '';
   if (/^#[0-9a-f]{6}$/i.test(accent)) {
@@ -106,7 +97,6 @@ async function start() {
     document.documentElement.style.setProperty('--on-pink', 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5 ? '#FFFFFF' : '#2B211D');
   }
   const brand = offer.brand?.name ? ` | ${offer.brand.name}` : '';
-  document.documentElement.lang = offer.lang;
   document.title = `${t.title} ${offer.company || offer.name}${brand}`;
   let check;
   try {

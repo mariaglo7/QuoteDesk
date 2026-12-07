@@ -8,10 +8,11 @@ test('six themes with valid, distinct colours', () => {
   for (const t of THEMES) {
     assert.match(t.dark, /^#[0-9A-F]{6}$/);
     assert.match(t.accent, /^#[0-9A-F]{6}$/);
-    assert.ok(t.namePl && t.nameEn);
+    assert.ok(t.nameEn);
+    assert.ok(Object.keys(t).every((k) => !k.endsWith('Pl')), t.id);
   }
   assert.equal(new Set(THEMES.map((t) => t.id)).size, 6);
-  assert.deepEqual(THEMES[0], { id: 'brown-navy', namePl: 'Brąz i granat', nameEn: 'Brown and navy', dark: '#2B211D', accent: '#1F3A5F' });
+  assert.deepEqual(THEMES[0], { id: 'brown-navy', nameEn: 'Brown and navy', dark: '#2B211D', accent: '#1F3A5F' });
 });
 
 test('mix blends towards white', () => {

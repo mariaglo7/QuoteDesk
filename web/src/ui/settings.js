@@ -1,15 +1,15 @@
 // Code written with help from Claude (Anthropic)
-import { t, uiLang } from '../i18n.js';
+import { t } from '../i18n.js';
 import { h, field, textInput, textArea, numberInput, linesArea, copyText, debounce } from './dom.js';
-import { newId } from '../quote.js';
 import { setCurrency, toISODate, formatMoney } from '../text.js';
 import { makeBackup, readBackup } from '../backup.js';
 import { readStoredKey } from '../ai.js';
 import { PROFESSIONS, applyProfessions, chosenProfessions } from '../professions.js';
 import { THEMES } from '../themes.js';
+import { addService } from './addService.js';
 
-const UNITS = [['item', 'sztuka'], ['page', 'podstrona'], ['month', 'miesiąc']];
-const CATEGORIES = [['branding', 'Branding'], ['print', 'Druk'], ['website', 'Strona'], ['social', 'Social media'], ['care', 'Opieka'], ['other', 'Inne']];
+const UNITS = [['item', 'item'], ['page', 'page'], ['month', 'month']];
+const CATEGORIES = [['branding', 'Branding'], ['print', 'Print'], ['website', 'Website'], ['social', 'Social media'], ['care', 'Care'], ['other', 'Other']];
 
 function select(obj, key, options, onChange) {
   return h('select', { onChange: (e) => { obj[key] = e.target.value; onChange(); } },
@@ -24,32 +24,32 @@ function marketEditor(service, onChange) {
   service.market ??= { min: null, max: null, source: '', date: '' };
   const m = service.market;
   return h('div', { class: 'stack' },
-    h('p', { class: 'small muted' }, t('Zakres rynkowy z Twojego researchu. Aplikacja pokaże, gdzie wypada Twoja cena.')),
+    h('p', { class: 'small muted' }, t('Market range from your own research. The app shows where your price sits.')),
     h('div', { class: 'grid2' },
-      field(t('Rynek od'), numberInput(m, 'min', onChange)),
-      field(t('Rynek do'), numberInput(m, 'max', onChange)),
-      field(t('Źródło'), textInput(m, 'source', onChange, { placeholder: t('np. cenniki 5 studiów z Aberdeen') })),
-      field(t('Data sprawdzenia'), textInput(m, 'date', onChange, { placeholder: '2026-11' })),
+      field(t('Market from'), numberInput(m, 'min', onChange)),
+      field(t('Market to'), numberInput(m, 'max', onChange)),
+      field(t('Source'), textInput(m, 'source', onChange, { placeholder: t('e.g. price lists of 5 local studios') })),
+      field(t('Date checked'), textInput(m, 'date', onChange, { placeholder: '2026-11' })),
     ));
 }
 
 function serviceEditor(service, onChange, remove) {
-  return h('details', {},
-    h('summary', {}, `${service.nameEn || service.namePl || t('Nowa usługa')}, ${service.price ? formatMoney(service.price) : t('bez ceny')}`),
+  return h('details', { 'data-service': service.id },
+    h('summary', {}, `${service.nameEn || t('New service')}, ${service.price ? formatMoney(service.price) : t('no price')}`),
     h('div', { class: 'inner' },
       h('div', { class: 'grid2' },
-        field(t('Nazwa'), textInput(service, 'nameEn', onChange)),
-        field(t('Cena bazowa'), numberInput(service, 'price', onChange)),
-        field(t('Jednostka'), select(service, 'unit', UNITS, onChange)),
-        field(t('Kategoria'), select(service, 'category', CATEGORIES, onChange)),
+        field(t('Name'), textInput(service, 'nameEn', onChange)),
+        field(t('Base price'), numberInput(service, 'price', onChange)),
+        field(t('Unit'), select(service, 'unit', UNITS, onChange)),
+        field(t('Category'), select(service, 'category', CATEGORIES, onChange)),
       ),
-      h('div', { class: 'row' }, checkbox(service, 'applyMultiplier', t('Podlega mnożnikowi i ekspresowi'), onChange), checkbox(service, 'priceFrom', t('Cena „od”'), onChange)),
+      h('div', { class: 'row' }, checkbox(service, 'applyMultiplier', t('Uses the multiplier and rush fee'), onChange), checkbox(service, 'priceFrom', t('"From" price'), onChange)),
       h('div', { class: 'grid2' },
-        field(t('Opis'), textArea(service, 'descEn', onChange)),
-        field(t('Punkty, jeden w linii'), linesArea(service, 'bulletsEn', onChange)),
+        field(t('Description'), textArea(service, 'descEn', onChange)),
+        field(t('Points, one per line'), linesArea(service, 'bulletsEn', onChange)),
       ),
       marketEditor(service, onChange),
-      h('div', { class: 'row end' }, h('button', { class: 'btn small', onClick: remove }, t('Usuń usługę'))),
+      h('div', { class: 'row end' }, h('button', { class: 'btn small', onClick: remove }, t('Remove service'))),
     ));
 }
 
@@ -76,16 +76,16 @@ export function renderSettings(root, ctx) {
   async function save() {
     try {
       await store.saveSettings(settings);
-      status.textContent = t('Zapisano');
+      status.textContent = t('Saved');
       ctx.refreshBanners();
     } catch {
-      status.textContent = t('Nie udało się zapisać. Spróbuj ponownie.');
+      status.textContent = t('Saving failed. Try again.');
     }
   }
 
   const autosave = debounce(save, 800);
   const changed = () => {
-    status.textContent = t('Zapisuję…');
+    status.textContent = t('Saving…');
     autosave();
   };
   ctx.leave = () => autosave.flush();
@@ -102,16 +102,15 @@ export function renderSettings(root, ctx) {
         changed();
         draw();
       } catch {
-        toast(t('Nie udało się dodać grafiki.'));
+        toast(t('The image could not be added.'));
       }
     };
     return field(label, h('div', { class: 'stack' }, preview,
       h('input', { type: 'file', accept: 'image/png,image/jpeg,image/svg+xml', onChange: upload }),
-      settings.profile[key] ? h('div', {}, h('button', { class: 'btn small', onClick: () => { settings.profile[key] = null; changed(); draw(); } }, t('Usuń logo'))) : ''));
+      settings.profile[key] ? h('div', {}, h('button', { class: 'btn small', onClick: () => { settings.profile[key] = null; changed(); draw(); } }, t('Remove logo'))) : ''));
   }
 
   function professionCard() {
-    const en = uiLang() === 'en';
     const chosen = chosenProfessions(settings);
     const toggle = (id) => {
       const next = chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id];
@@ -119,44 +118,43 @@ export function renderSettings(root, ctx) {
       if (!next.length) delete settings.professions;
       changed();
       draw();
-      if (next.length > chosen.length) toast(t('Dodano przykładowe usługi. Wpisz swoje ceny.'));
+      if (next.length > chosen.length) toast(t('Example services added. Enter your prices.'));
     };
     return h('section', { class: 'card' },
-      h('h2', {}, t('Twoje zawody')),
-      h('p', { class: 'small muted' }, t('Zaznacz wszystko, czym się zajmujesz. Usługi z zaznaczonych zawodów łączą się w jeden cennik. Ceny, które już wpisałaś lub wpisałeś, zostają.')),
-      h('div', { class: 'chips', role: 'group', 'aria-label': t('Twoje zawody') }, PROFESSIONS.map((p) => h('button', {
+      h('h2', {}, t('Your professions')),
+      h('p', { class: 'small muted' }, t('Select everything you do. Services from the selected professions join one price list. Prices you already entered are kept.')),
+      h('div', { class: 'chips', role: 'group', 'aria-label': t('Your professions') }, PROFESSIONS.map((p) => h('button', {
         class: `chip ${chosen.includes(p.id) ? 'on' : ''}`, 'aria-pressed': String(chosen.includes(p.id)), onClick: () => toggle(p.id),
-      }, en ? p.labelEn : p.labelPl))));
+      }, p.labelEn))));
   }
 
   function themePicker(p) {
-    const en = uiLang() === 'en';
     return h('div', { class: 'stack', style: 'grid-column:1/-1' },
-      h('span', { class: 'small muted' }, t('Motyw kolorów aplikacji i PDF')),
+      h('span', { class: 'small muted' }, t('Colour theme for the app and PDF')),
       h('div', { class: 'themes' }, THEMES.map((theme) => h('button', {
         class: `theme ${p.dark === theme.dark && p.accent === theme.accent ? 'on' : ''}`,
-        'aria-label': en ? theme.nameEn : theme.namePl,
+        'aria-label': theme.nameEn,
         onClick: () => { p.dark = theme.dark; p.accent = theme.accent; ctx.applyTheme(); changed(); draw(); },
-      }, h('span', { class: 'swatch', style: `background:linear-gradient(135deg, ${theme.dark} 50%, ${theme.accent} 50%)` }), en ? theme.nameEn : theme.namePl))));
+      }, h('span', { class: 'swatch', style: `background:linear-gradient(135deg, ${theme.dark} 50%, ${theme.accent} 50%)` }), theme.nameEn))));
   }
 
   function profileCard(logos) {
     const p = settings.profile;
     const colour = (key, label) => field(label, h('input', { type: 'color', value: p[key], onInput: (e) => { p[key] = e.target.value.toUpperCase(); ctx.applyTheme(); changed(); } }));
     return h('section', { class: 'card' },
-      h('h2', {}, t('Profil firmy')),
-      h('p', { class: 'small muted' }, t('Te dane pojawiają się w PDF, w wiadomościach i w podpisie.')),
+      h('h2', {}, t('Business profile')),
+      h('p', { class: 'small muted' }, t('These details appear in the PDF, in messages and in your signature.')),
       h('div', { class: 'grid2' },
-        field(t('Nazwa firmy'), textInput(p, 'businessName', changed)),
-        field(t('Imię i nazwisko'), textInput(p, 'ownerName', changed)),
-        field(t('E-mail'), textInput(p, 'email', changed, { type: 'email' })),
-        field(t('Strona www'), textInput(p, 'website', changed)),
-        field(t('Waluta'), h('select', { onChange: (e) => { p.currency = e.target.value; setCurrency(p.currency); changed(); } },
+        field(t('Business name'), textInput(p, 'businessName', changed)),
+        field(t('Full name'), textInput(p, 'ownerName', changed)),
+        field(t('Email'), textInput(p, 'email', changed, { type: 'email' })),
+        field(t('Website'), textInput(p, 'website', changed)),
+        field(t('Currency'), h('select', { onChange: (e) => { p.currency = e.target.value; setCurrency(p.currency); changed(); } },
           [['GBP', 'GBP'], ['EUR', 'EUR'], ['PLN', 'PLN']].map(([v, l]) => h('option', { value: v, selected: p.currency === v }, l)))),
-        field(t('Rundy poprawek w cenie'), numberInput(p, 'includedRounds', changed, { min: '0', step: '1' })),
+        field(t('Revision rounds included'), numberInput(p, 'includedRounds', changed, { min: '0', step: '1' })),
         themePicker(p),
-        colour('dark', t('Kolor ciemny w PDF')),
-        colour('accent', t('Kolor akcentu w PDF')),
+        colour('dark', t('PDF dark colour')),
+        colour('accent', t('PDF accent colour')),
         logos,
       ),
     );
@@ -164,14 +162,14 @@ export function renderSettings(root, ctx) {
 
   function aiCard() {
     if (ctx.isArtifact) return '';
-    const key = h('input', { type: 'password', autocomplete: 'off', value: readStoredKey(), placeholder: 'sk-ant-…', 'aria-label': t('Klucz API Anthropic') });
+    const key = h('input', { type: 'password', autocomplete: 'off', value: readStoredKey(), placeholder: 'sk-ant-…', 'aria-label': t('Anthropic API key') });
     return h('section', { class: 'card' },
       h('h2', {}, t('Claude')),
-      h('p', { class: 'small muted' }, t('Wklej własny klucz API z console.anthropic.com. Klucz zostaje tylko w tej przeglądarce i nie trafia do kopii zapasowej. Koszt zapytań płacisz na swoim koncie Anthropic. Wiadomości klientów są wysyłane do Anthropic, więc usuń z nich dane wrażliwe.')),
-      field(t('Klucz API Anthropic'), key),
+      h('p', { class: 'small muted' }, t('Paste your own API key from console.anthropic.com. The key stays only in this browser and is never included in backups. Requests are billed to your Anthropic account. Client messages are sent to Anthropic, so remove sensitive details first.')),
+      field(t('Anthropic API key'), key),
       h('div', { class: 'row' },
-        h('button', { class: 'btn', onClick: () => { ctx.setApiKey(key.value.trim()); toast(t('Zapisano klucz')); } }, t('Zapisz klucz')),
-        h('button', { class: 'btn', onClick: () => { key.value = ''; ctx.setApiKey(''); toast(t('Usunięto klucz')); } }, t('Usuń klucz')),
+        h('button', { class: 'btn', onClick: () => { ctx.setApiKey(key.value.trim()); toast(t('Key saved')); } }, t('Save key')),
+        h('button', { class: 'btn', onClick: () => { key.value = ''; ctx.setApiKey(''); toast(t('Key removed')); } }, t('Remove key')),
       ));
   }
 
@@ -195,10 +193,10 @@ export function renderSettings(root, ctx) {
       try {
         backup = readBackup(await file.text());
       } catch {
-        note.textContent = t('To nie jest kopia zapasowa QuoteDesk.');
+        note.textContent = t('This is not a QuoteDesk backup.');
         return;
       }
-      note.replaceChildren(t('Kopia zawiera ofert: {n}. Wczytanie zastąpi Twoje ustawienia.', { n: backup.quotes.length }), ' ',
+      note.replaceChildren(t('The backup holds {n} offers. Loading it replaces your settings.', { n: backup.quotes.length }), ' ',
         h('button', {
           class: 'btn small primary',
           onClick: async () => {
@@ -206,71 +204,69 @@ export function renderSettings(root, ctx) {
             await store.saveSettings(settings);
             for (const quote of backup.quotes) await store.saveQuote(quote);
             setCurrency(settings.profile.currency);
-            toast(t('Wczytano kopię zapasową'));
+            toast(t('Backup loaded'));
             ctx.refreshBanners();
             draw();
           },
-        }, t('Wczytaj i zastąp')));
+        }, t('Load and replace')));
     };
     return h('section', { class: 'card' },
-      h('h2', {}, t('Kopia zapasowa')),
-      h('p', { class: 'small muted' }, t('Zapisz kopię ustawień i ofert w pliku. Bez klucza API i bez klucza do linków.')),
+      h('h2', {}, t('Backup')),
+      h('p', { class: 'small muted' }, t('Save your settings and offers to a file. API key and link key are left out.')),
       h('div', { class: 'row' },
-        h('button', { class: 'btn', onClick: exportData }, t('Pobierz kopię zapasową')),
-        field(t('Wczytaj kopię'), h('input', { type: 'file', accept: 'application/json,.json', onChange: importData })),
+        h('button', { class: 'btn', onClick: exportData }, t('Download backup')),
+        field(t('Load backup'), h('input', { type: 'file', accept: 'application/json,.json', onChange: importData })),
       ),
       note);
   }
 
   async function draw() {
-    const logos = [await logoInput('logoLight', t('Logo na jasne tło')), await logoInput('logoDark', t('Logo na ciemne tło (opcjonalnie)'))];
+    const logos = [await logoInput('logoLight', t('Logo for light backgrounds')), await logoInput('logoDark', t('Logo for dark backgrounds (optional)'))];
     const secret = h('input', { readOnly: true, value: settings.linkSecret });
     page.replaceChildren(
-      h('h1', {}, t('Ustawienia')),
+      h('h1', {}, t('Settings')),
       professionCard(),
       profileCard(logos),
       h('section', { class: 'card' },
-        h('h2', {}, t('Cennik')),
-        h('p', { class: 'small muted' }, t('Wpisz kwoty po obniżce. Opisy i punkty są opcjonalne, Claude je napisze przy ofercie.')),
+        h('h2', {}, t('Price list')),
+        h('p', { class: 'small muted' }, t('Enter your current prices. Descriptions and points are optional, Claude writes them for each offer.')),
         settings.priceList.map((service, i) => serviceEditor(service, changed, () => { settings.priceList.splice(i, 1); changed(); draw(); })),
         h('div', {}, h('button', {
           class: 'btn',
-          onClick: () => {
-            settings.priceList.push({ id: newId(), namePl: '', nameEn: '', descPl: '', descEn: '', bulletsPl: [], bulletsEn: [], price: null, priceFrom: false, unit: 'item', category: 'other', applyMultiplier: true, market: null });
-            changed();
-            draw();
-            page.querySelectorAll('details')[settings.priceList.length - 1].open = true;
-          },
-        }, t('Dodaj usługę'))),
+          onClick: () => addService(settings, {
+            redraw: async () => { changed(); await draw(); },
+            editorFor: (id) => page.querySelector(`details[data-service="${id}"]`),
+          }),
+        }, t('Add service'))),
       ),
       h('section', { class: 'card' },
-        h('h2', {}, t('Mnożniki i zasady')),
+        h('h2', {}, t('Multipliers and rules')),
         h('div', { class: 'grid2' },
-          settings.clientTypes.map((c) => field(uiLang() === 'en' ? c.labelEn : c.labelPl, numberInput(c, 'multiplier', changed))),
-          field(t('Ekspres (0.25 to +25%)'), numberInput(settings, 'rushRate', changed)),
-          field(t('Dodatkowa runda poprawek'), numberInput(settings, 'extraRoundPrice', changed)),
-          field(t('Rabat pakietowy (0.1 to 10%)'), numberInput(settings, 'bundleDiscount', changed)),
+          settings.clientTypes.map((c) => field(c.labelEn, numberInput(c, 'multiplier', changed))),
+          field(t('Rush fee (0.25 is +25%)'), numberInput(settings, 'rushRate', changed)),
+          field(t('Extra revision round'), numberInput(settings, 'extraRoundPrice', changed)),
+          field(t('Bundle discount (0.1 is 10%)'), numberInput(settings, 'bundleDiscount', changed)),
         ),
       ),
       h('section', { class: 'card' },
-        h('h2', {}, t('Teksty oferty')),
-        h('p', { class: 'small muted' }, t('W tekście poprawek {extraRound} zamienia się na kwotę z ustawień.')),
+        h('h2', {}, t('Offer texts')),
+        h('p', { class: 'small muted' }, t('In the revisions text {extraRound} becomes the amount from Settings.')),
         termsEditor(settings, 'en', changed),
         h('div', { class: 'grid2' },
-          field(t('W cenie'), textArea(settings.infoCards.en, 'included', changed)),
-          field(t('Pliki'), textArea(settings.infoCards.en, 'files', changed)),
-          field(t('Instrukcja Hostingera, krok w linii'), textArea(settings, 'hostingerEn', changed)),
+          field(t('Included'), textArea(settings.infoCards.en, 'included', changed)),
+          field(t('Files'), textArea(settings.infoCards.en, 'files', changed)),
+          field(t('Hostinger guide, one step per line'), textArea(settings, 'hostingerEn', changed)),
         ),
       ),
       h('section', { class: 'card' },
-        h('h2', {}, t('Link do oferty')),
-        field(t('Adres strony z ofertami (puste wyłącza linki)'), textInput(settings, 'offerBaseUrl', changed, { placeholder: 'https://twojastrona.pl/oferta/' })),
-        field(t('Klucz do podpisywania linków, wklej go do config.php na serwerze'), secret),
-        h('div', {}, h('button', { class: 'btn', onClick: () => copyText(settings.linkSecret, secret, toast) }, t('Kopiuj klucz'))),
+        h('h2', {}, t('Offer link')),
+        field(t('Offer page address (empty turns links off)'), textInput(settings, 'offerBaseUrl', changed, { placeholder: 'https://yourwebsite.com/offer/' })),
+        field(t('Link signing key, paste it into config.php on the server'), secret),
+        h('div', {}, h('button', { class: 'btn', onClick: () => copyText(settings.linkSecret, secret, toast) }, t('Copy key'))),
       ),
       aiCard(),
       backupCard(),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', onClick: () => autosave.flush() ?? save() }, t('Zapisz ustawienia')), status),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', onClick: () => autosave.flush() ?? save() }, t('Save settings')), status),
     );
   }
   draw();

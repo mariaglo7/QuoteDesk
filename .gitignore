@@ -1,6 +1,6 @@
 node_modules/
 .superpowers/
-hostinger/oferta/config.php
+hostinger/offer/config.php
 hostinger/test-links.txt
 .DS_Store
 _site/

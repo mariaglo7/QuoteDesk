@@ -12,8 +12,7 @@ function quoteFromExtraction(extraction, message) {
   return {
     ...newQuote(),
     client: { name: extraction.name, company: extraction.company, email: '' },
-    // QuoteDesk works in English only (Maria, 3 Dec 2026), whatever language the enquiry used.
-    lang: 'en', address: 'ty', clientTypeId: extraction.clientTypeId,
+    clientTypeId: extraction.clientTypeId,
     rush: extraction.rush, deadline: extraction.deadline, budget: extraction.budget,
     sections: extraction.sections.length ? [...extraction.sections, infoSection()] : [],
     sourceMessage: message, missing: extraction.missing, highlights: extraction.highlights,
@@ -23,17 +22,17 @@ function quoteFromExtraction(extraction, message) {
 export function renderInbox(root, ctx) {
   const fromScratch = () => {
     const quote = newQuote();
-    quote.sections = starterSections(ctx.settings, quote.lang);
+    quote.sections = starterSections(ctx.settings);
     return quote;
   };
   const { sample, settings, navigate } = ctx;
-  const box = h('textarea', { id: 'client-message', rows: 10, value: ctx.inboxDraft, onInput: (e) => { ctx.inboxDraft = e.target.value; }, placeholder: t('Hej! Otwieram piekarnię w Aberdeen i potrzebuję logo i prostej strony…') });
+  const box = h('textarea', { id: 'client-message', rows: 10, value: ctx.inboxDraft, onInput: (e) => { ctx.inboxDraft = e.target.value; }, placeholder: t('Hi! I am opening a bakery in Aberdeen and need a logo and a simple website…') });
   const error = h('p', { class: 'error', role: 'alert' });
 
   async function read(button) {
     const message = box.value.trim();
     if (!message) {
-      error.textContent = t('Wklej najpierw wiadomość od klienta.');
+      error.textContent = t('Paste the client message first.');
       return;
     }
     if (!sample) {
@@ -42,7 +41,7 @@ export function renderInbox(root, ctx) {
     }
     const token = ctx.navToken;
     button.disabled = true;
-    button.textContent = t('Czytam wiadomość…');
+    button.textContent = t('Reading the message…');
     error.textContent = '';
     try {
       const raw = await sample.json(buildExtractPrompt(message, settings, toISODate(new Date())));
@@ -50,7 +49,7 @@ export function renderInbox(root, ctx) {
       await ctx.store.saveQuote(quote);
       ctx.inboxDraft = '';
       if (ctx.navToken !== token) {
-        ctx.toast(t('Oferta czeka na liście ofert.'));
+        ctx.toast(t('The offer is waiting in your offers list.'));
         return;
       }
       ctx.autoCopy = quote.sections.length > 0;
@@ -59,7 +58,7 @@ export function renderInbox(root, ctx) {
       if (e?.code === 'rate_limited') {
         error.textContent = claudeErrorText(e);
         button.disabled = false;
-        button.textContent = t('Przeczytaj');
+        button.textContent = t('Read message');
         return;
       }
       ctx.toast(claudeErrorText(e));
@@ -67,13 +66,13 @@ export function renderInbox(root, ctx) {
     }
   }
 
-  const readButton = h('button', { class: 'btn primary', onClick: (e) => read(e.currentTarget) }, t('Przeczytaj'));
+  const readButton = h('button', { class: 'btn primary', onClick: (e) => read(e.currentTarget) }, t('Read message'));
   root.append(h('div', { class: 'page narrow' },
-    h('h1', {}, t('Wklej wiadomość od klienta')),
-    h('p', { class: 'muted' }, t('Mail, DM z Instagrama albo notatka z rozmowy. Claude rozpozna, czego klient potrzebuje, a Ty sprawdzisz ceny.')),
+    h('h1', {}, t('Paste the client message')),
+    h('p', { class: 'muted' }, t('An email, an Instagram DM or a call note. Claude finds what the client needs and you check the prices.')),
     box,
     error,
-    h('div', { class: 'row' }, readButton, h('button', { class: 'btn', onClick: () => navigate('desk', fromScratch()) }, t('Zacznij od zera'))),
-    sample ? '' : h('p', { class: 'small muted' }, t('Dodaj swój klucz API w Ustawieniach, żeby Claude czytał wiadomości. Bez klucza uzupełnisz ofertę ręcznie.')),
+    h('div', { class: 'row' }, readButton, h('button', { class: 'btn', onClick: () => navigate('desk', fromScratch()) }, t('Start from scratch'))),
+    sample ? '' : h('p', { class: 'small muted' }, t('Add your API key in Settings so Claude can read messages. Without a key you complete the offer by hand.')),
   ));
 }

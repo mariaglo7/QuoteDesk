@@ -5,11 +5,11 @@ import { createFlow } from './layout.js';
 import { formatMoney, setCurrency } from '../text.js';
 import {
   LABELS, drawCover, drawPageHeader, measureSectionHead, drawSectionHead, measureOptionRow, drawOptionCards,
-  measureServiceRow, drawServiceRows, measureBanner, measureBundleStart, measureValue, drawValue, drawBundleRows, drawBundleBanner, drawInfoCards, drawNote, drawTerms, drawHostingerPage,
+  measureServiceRow, drawServiceRows, measureBanner, measureBundleStart, measureValue, drawValue, drawBundleRows, drawBundleBanner, drawInfoCards, drawNote, drawTerms, drawContact, drawHostingerPage,
 } from './blocks.js';
 
-function visibleTerms(settings, lang, totals) {
-  return settings.terms[lang].filter((t) => {
+function visibleTerms(settings, totals) {
+  return settings.terms.en.filter((t) => {
     if (t.key === 'print') return totals.hasPrint;
     if (t.key === 'hosting') return totals.hasWebsite;
     return true;
@@ -44,7 +44,7 @@ function drawSection(doc, section, ctx) {
   if (section.type === 'bundles' && section.style === 'banner') drawBundleBanner(doc, section, totals, flow, quote);
   if (section.type === 'bundles' && section.style !== 'banner') drawBundleRows(doc, section, totals, flow);
   if (section.type === 'value') drawValue(doc, section, flow);
-  if (section.type === 'info') drawInfoCards(doc, section, flow, L, settings, quote.lang);
+  if (section.type === 'info') drawInfoCards(doc, section, flow, L, settings);
   if (section.note) drawNote(doc, section.note, flow);
 }
 
@@ -63,10 +63,11 @@ export function renderOfferPdf({ jsPDF, fonts, coverImage = null, quote, totals,
 function draw({ jsPDF, fonts, coverImage, quote, totals, settings, offerUrl, today, compress, report, profile }) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress });
   registerFonts(doc, fonts);
-  const L = LABELS[quote.lang] ?? LABELS.pl;
+  const L = LABELS;
   report.cardRows = [];
   report.heads = [];
   report.overflow = [];
+  report.sectionTotals = [];
   doc.setProperties({ title: `${L.offerFor} ${quote.client.company || quote.client.name}` });
 
   const flow = createFlow({ doc, header: (page) => drawPageHeader(doc, { profile, quote, L, page }) });
@@ -78,12 +79,13 @@ function draw({ jsPDF, fonts, coverImage, quote, totals, settings, offerUrl, tod
 
   drawTerms(doc, {
     report,
-    terms: visibleTerms(settings, quote.lang, totals), flow, L, offerUrl,
+    terms: visibleTerms(settings, totals), flow, L, offerUrl,
     extraRound: formatMoney(settings.extraRoundPrice),
     rounds: String(profile.includedRounds),
   });
+  drawContact(doc, { profile, flow, L, report });
   if (totals.hasWebsite) {
-    drawHostingerPage(doc, { text: quote.lang === 'en' ? settings.hostingerEn : settings.hostingerPl, flow, L });
+    drawHostingerPage(doc, { text: settings.hostingerEn, flow, L });
   }
   return doc;
 }

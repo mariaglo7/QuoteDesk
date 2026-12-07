@@ -41,9 +41,9 @@ test('the artifact sample is used as it is', () => {
 
 test('with a key the SDK is called with the default model, fallbacks and browser access', async () => {
   const calls = {};
-  const ai = createAi({ sample: null, apiKey: 'test-key', loadSdk: async () => fakeSdk({ text: 'Cześć' }, calls) });
+  const ai = createAi({ sample: null, apiKey: 'test-key', loadSdk: async () => fakeSdk({ text: 'Hello' }, calls) });
   const { text, truncated } = await ai('Hello');
-  assert.equal(text, 'Cześć');
+  assert.equal(text, 'Hello');
   assert.equal(truncated, false);
   assert.equal(calls.body.model, MODEL);
   assert.equal(MODEL, 'claude-opus-5-5');

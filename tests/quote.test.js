@@ -1,11 +1,18 @@
 // Code written with help from Claude (Anthropic)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { itemFromService } from '../web/src/quote.js';
+import { itemFromService, newQuote } from '../web/src/quote.js';
 
-test('english quote falls back to the polish name and text', () => {
-  const item = itemFromService({ id: 'a', namePl: 'Logo', nameEn: '', descPl: 'Opis', descEn: '', bulletsPl: ['Punkt'], bulletsEn: [] }, 'en');
+test('an item takes the English name, text and points of the service', () => {
+  const item = itemFromService({ id: 'a', nameEn: 'Logo', descEn: 'Logo design.', bulletsEn: ['Three concepts'] }, 2);
   assert.equal(item.name, 'Logo');
-  assert.equal(item.description, 'Opis');
-  assert.deepEqual(item.bullets, ['Punkt']);
+  assert.equal(item.description, 'Logo design.');
+  assert.deepEqual(item.bullets, ['Three concepts']);
+  assert.equal(item.qty, 2);
+});
+
+test('a new quote has no language or form of address to choose', () => {
+  const quote = newQuote();
+  assert.equal('lang' in quote, false);
+  assert.equal('address' in quote, false);
 });

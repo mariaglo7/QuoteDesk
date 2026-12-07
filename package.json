@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",
-    "pack:hostinger": "cp web/src/offerLink.js hostinger/oferta/offer.js",
+    "pack:hostinger": "cp web/src/offerLink.js hostinger/offer/offer.js",
     "build:site": "node tools/build-site.mjs"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 <?php
 // Code written with help from Claude (Anthropic)
-// Verifies signed offer links and tells Maria when a client wants to talk.
+// Verifies signed offer links and emails the freelancer when a client wants to talk.
 require __DIR__ . '/config.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -40,9 +40,9 @@ if ($handle === false) reply(file_exists($marker) ? ['ok' => true] : ['ok' => fa
 fwrite($handle, gmdate('c'));
 fclose($handle);
 
-$who = preg_replace('/[\r\n]+/', ' ', (string)($offer['company'] ?: $offer['name'] ?: 'Klient'));
-$lines = ["$who chce porozmawiać o ofercie.", '', 'Osoba: ' . ($offer['name'] ?? ''), 'Data oferty: ' . ($offer['date'] ?? ''), 'Oferta ważna do: ' . $offer['exp']];
-$subject = '=?UTF-8?B?' . base64_encode("$who chce porozmawiać o ofercie") . '?=';
+$who = preg_replace('/[\r\n]+/', ' ', (string)($offer['company'] ?: $offer['name'] ?: 'A client'));
+$lines = ["$who wants to talk about your offer.", '', 'Person: ' . ($offer['name'] ?? ''), 'Offer date: ' . ($offer['date'] ?? ''), 'Offer valid until: ' . $offer['exp']];
+$subject = '=?UTF-8?B?' . base64_encode("$who wants to talk about your offer") . '?=';
 $headers = "From: " . MAIL_TO . "\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8";
 if (!@mail(MAIL_TO, $subject, implode("\n", $lines), $headers)) {
     unlink($marker);

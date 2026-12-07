@@ -2,34 +2,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { EN, t, setUiLang } from '../web/src/i18n.js';
+import { t } from '../web/src/i18n.js';
 
 const dir = new URL('../web/src/ui/', import.meta.url);
 const sources = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8'));
+const literals = sources.flatMap((s) => [...s.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]));
 
-test('t returns polish by default and english after the switch', () => {
-  setUiLang('pl');
-  assert.equal(t('Oferty'), 'Oferty');
-  setUiLang('en');
-  assert.equal(t('Oferty'), 'Offers');
-  assert.equal(t('Strona {n}', { n: 2 }), 'Page 2');
-  setUiLang('pl');
+test('t fills {v} and {n} and leaves other text alone', () => {
+  assert.equal(t('Page {n}', { n: 2 }), 'Page 2');
+  assert.equal(t('Deadline: {v}', { v: '2026-12-08' }), 'Deadline: 2026-12-08');
+  assert.equal(t('Offers'), 'Offers');
 });
 
-test('every t() literal in the UI has an english translation', () => {
-  const used = sources.flatMap((s) => [...s.matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]));
-  assert.ok(used.length > 100);
-  for (const key of used) assert.ok(key in EN, key);
+test('the interface has plenty of text and all of it is plain English', () => {
+  assert.ok(literals.length > 100);
+  for (const text of literals) assert.match(text, /^[\x20-\x7E…“”"‘’×€£]*$/, text);
 });
 
-test('no polish text is left outside t() in the UI', () => {
-  for (const source of sources) {
-    const code = source.replace(/\bt\('(?:[^'\\]|\\.)*'/g, '').replace(/^.*(?:const (?:VIEWS|UNITS|CATEGORIES|STATUSES|TYPE_LABELS)|const tabs|selectFor\(').*$/gm, '').replace(/^\s*\/\/.*$/gm, '');
-    const left = code.match(/'[^'\n]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^'\n]*'/g);
-    assert.equal(left, null, String(left));
-  }
-});
-
-test('translations have no dashes', () => {
-  for (const value of Object.values(EN)) assert.ok(!/[—–]| - /.test(value), value);
+test('interface text has no dashes', () => {
+  for (const text of literals) assert.ok(!/[—–]| - /.test(text), text);
 });

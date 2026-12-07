@@ -46,9 +46,9 @@ test('ensure starts a new page when the block does not fit', () => {
   assert.deepEqual(pages, [2, 3]);
 });
 
-test('wrap keeps polish text inside the width', () => {
+test('wrap keeps long text inside the width', () => {
   const { doc, flow } = setup();
-  const lines = flow.wrap('Założenie i pełne uzupełnienie wizytówki Google ze zdjęciami, żeby klienci znajdowali Was w Mapach i wyszukiwarce.', 'light', 9.5, 200);
+  const lines = flow.wrap('Setting up and fully completing the Google Business Profile with photos, so clients find you in Maps and in search.', 'light', 9.5, 200);
   assert.ok(lines.length > 1);
   for (const line of lines) assert.ok(doc.getTextWidth(line) <= 200.5, line);
 });

@@ -51,10 +51,10 @@ export function linesArea(obj, key, onChange, props = {}) {
 export async function copyText(text, target, toast) {
   try {
     await navigator.clipboard.writeText(text);
-    toast(t('Skopiowano'));
+    toast(t('Copied'));
   } catch {
     target?.select?.();
-    toast(t('Zaznaczono tekst, skopiuj go ręcznie'));
+    toast(t('Text selected, copy it manually'));
   }
 }
 
@@ -77,9 +77,9 @@ export function debounce(fn, ms) {
 }
 
 export function claudeErrorText(e) {
-  if (e?.code === 'rate_limited') return t('Spróbuj za chwilę.');
-  if (e?.code === 'not_granted') return t('Claude niedostępny, uzupełnij ofertę ręcznie.');
-  if (e?.code === 'bad_key') return t('Klucz API jest nieprawidłowy. Sprawdź go w Ustawieniach.');
-  if (e?.code === 'refused') return t('Claude odmówił odpowiedzi. Uzupełnij ten fragment ręcznie.');
-  return t('Claude nie odpowiedział. Spróbuj ponownie albo uzupełnij ręcznie.');
+  if (e?.code === 'rate_limited') return t('Try again in a moment.');
+  if (e?.code === 'not_granted') return t('Claude is not available, complete the offer by hand.');
+  if (e?.code === 'bad_key') return t('The API key is not valid. Check it in Settings.');
+  if (e?.code === 'refused') return t('Claude declined to answer. Fill in this part by hand.');
+  return t('Claude did not reply. Try again or complete it by hand.');
 }
