@@ -1,7 +1,7 @@
 // Code written with help from Claude (Anthropic)
 // Prompts for Claude and strict parsing of its answers. Claude never sets a price.
 import { stripDashes, addDays } from './text.js';
-import { newId, emptyItem, itemFromService, offerLines } from './quote.js';
+import { newId, emptyItem, itemFromService, offerLines, offerItems } from './quote.js';
 import { signatureFrom } from './profile.js';
 import { PROFESSIONS, chosenProfessions } from './professions.js';
 
@@ -17,18 +17,12 @@ Their voice: polite, concrete, warm, short sentences, no filler, no sales clich�
 Never use an em dash, an en dash or a spaced hyphen. Use a comma or a colon instead.`;
 }
 
-const languageName = (lang) => (lang === 'en' ? 'English' : 'Polish');
-
-function addressRule(quote) {
-  if (quote.lang === 'en') return 'Address the client as "you".';
-  return quote.address === 'wy'
-    ? 'Address the client in the plural Polish form (wy: Was, Wasi, możecie).'
-    : 'Address the client in the informal Polish form (ty: Ciebie, Twoja, możesz).';
-}
+// QuoteDesk writes every client text in English, whatever language the enquiry used.
+const ADDRESS_RULE = 'Write in English. Address the client as "you".';
 
 export function buildExtractPrompt(message, settings, today) {
   const services = settings.priceList
-    .map((p) => `${p.id}: ${p.namePl} / ${p.nameEn} (${p.category}, unit ${p.unit})`)
+    .map((p) => `${p.id}: ${p.nameEn} (${p.category}, unit ${p.unit})`)
     .join('\n');
   const types = settings.clientTypes.map((c) => `${c.id}: ${c.labelEn}`).join('\n');
   return `Read this enquiry sent to ${professionName(settings)} and extract what the client wants. Today is ${today}.
@@ -43,12 +37,10 @@ Reply only with JSON, no other text, matching:
 {
   "name": "client first and last name or empty",
   "company": "company name or empty",
-  "lang": "pl or en, the language of the enquiry",
-  "address": "ty for a person writing informally, wy for a company or team",
   "clientTypeId": "best guess from the client types",
   "deadline": "YYYY-MM-DD or null",
   "budget": "as written, or null",
-  "missing": ["short questions Maria should ask, in the language of the enquiry"],
+  "missing": ["short questions the freelancer should ask, in English"],
   "highlights": ["exact fragments of the enquiry that show a need"],
   "sections": [{
     "type": "services for things the client needs, options for 2 or 3 alternatives of the same need",
@@ -62,14 +54,14 @@ ${message}`;
 }
 
 const emptyExtraction = () => ({
-  name: '', company: '', lang: 'en', address: 'ty', clientTypeId: 'sole',
+  name: '', company: '', clientTypeId: 'sole',
   sections: [], deadline: null, rush: false, budget: null, missing: [], highlights: [],
 });
 
 const strings = (v) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string' && s.trim()) : []);
 const validDate = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
 
-function parseItem(raw, settings, lang) {
+function parseItem(raw, settings) {
   const service = settings.priceList.find((p) => p.id === raw?.serviceId);
   const given = raw?.qty ?? null;
   const parsed = Number(given);
@@ -77,13 +69,13 @@ function parseItem(raw, settings, lang) {
   const qty = given !== null && validQty ? parsed : 1;
   const flag = given !== null && !validQty ? { needsCheck: true } : {};
   const sourceQuote = typeof raw?.sourceQuote === 'string' ? raw.sourceQuote : null;
-  if (service) return { ...itemFromService(service, lang, qty), sourceQuote, ...flag };
+  if (service) return { ...itemFromService(service, qty), sourceQuote, ...flag };
   const name = typeof raw?.name === 'string' && raw.name ? raw.name : sourceQuote ?? '';
   return emptyItem({ name, qty, sourceQuote, ...flag });
 }
 
-function parseSection(raw, settings, lang) {
-  const items = (Array.isArray(raw?.items) ? raw.items : []).map((i) => parseItem(i, settings, lang));
+function parseSection(raw, settings) {
+  const items = (Array.isArray(raw?.items) ? raw.items : []).map((i) => parseItem(i, settings));
   if (items.length === 0) return null;
   const base = { id: newId(), eyebrow: '', title: '', intro: '', note: '' };
   if (raw.type === 'options' && items.length >= 2) {
@@ -97,16 +89,13 @@ function parseSection(raw, settings, lang) {
 export function parseExtraction(raw, settings, today) {
   const empty = emptyExtraction();
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return empty;
-  const lang = raw.lang === 'pl' || raw.lang === 'en' ? raw.lang : 'en';
   const deadline = validDate(raw.deadline);
   return {
     ...empty,
     name: typeof raw.name === 'string' ? raw.name : '',
     company: typeof raw.company === 'string' ? raw.company : '',
-    lang,
-    address: raw.address === 'wy' ? 'wy' : 'ty',
     clientTypeId: settings.clientTypes.some((c) => c.id === raw.clientTypeId) ? raw.clientTypeId : 'sole',
-    sections: (Array.isArray(raw.sections) ? raw.sections : []).map((s) => parseSection(s, settings, lang)).filter(Boolean),
+    sections: (Array.isArray(raw.sections) ? raw.sections : []).map((s) => parseSection(s, settings)).filter(Boolean),
     deadline,
     rush: deadline !== null && deadline >= today && deadline < addDays(today, 7),
     budget: typeof raw.budget === 'string' ? raw.budget : null,
@@ -122,8 +111,8 @@ export function buildCopyPrompt({ quote, settings }) {
   }));
   return `${voice(settings.profile)}
 
-Write the text of an offer PDF in ${languageName(quote.lang)} for ${quote.client.company || quote.client.name || 'the client'}.
-${addressRule(quote)} The form of address code is "${quote.address}".
+Write the text of an offer PDF for ${quote.client.company || quote.client.name || 'the client'}.
+${ADDRESS_RULE}
 Speak about benefits for this client, not about the freelancer. Never mention prices. Keep existing good text.
 needs: 2 to 4 rows naming what the client needs, label is one word, text is one or two sentences.
 eyebrow: 1 to 3 words. title: a short heading without a final full stop. intro: at most 2 sentences.
@@ -181,6 +170,7 @@ const TONES = {
   default: 'Keep it short and friendly.',
   shorter: 'Make it as short as possible, a few lines.',
   warmer: 'Make it noticeably warmer and more personal, still concise.',
+  longer: 'Make it longer and more detailed: what is included in each service, the revision rounds, the deposit and the next steps.',
 };
 
 /** The signed link never passes through Claude: one wrong character would break it. */
@@ -205,7 +195,7 @@ export function buildMessagePrompt({ quote, totals, settings, offerUrl, tone = '
   const missing = quote.missing.length ? `Ask these questions at the end:\n${quote.missing.join('\n')}` : '';
   return `${voice(settings.profile)}
 
-Write a reply to a client in ${languageName(quote.lang)}, ready to paste into a DM or an email. ${addressRule(quote)}
+Write a reply to a client, ready to paste into a DM or an email. ${ADDRESS_RULE}
 Thank them, summarise the offer with its key prices, mention ${settings.profile.includedRounds} revision rounds are included and that work starts after a 50% deposit by bank transfer, say the PDF offer is attached and give the online link. ${hosting}
 ${TONES[tone] ?? TONES.default}
 ${missing}
@@ -218,10 +208,45 @@ ${offerFacts({ quote, totals, settings, offerUrl })}
 Reply only with the message text.`;
 }
 
+const REWRITES = {
+  shorter: 'Make it noticeably shorter, a few lines, but keep every service with its price.',
+  longer: 'Make it longer and more detailed: say what is included in each service, the number of revision rounds, the deposit and the next steps.',
+  warmer: 'Make it noticeably warmer and more personal: a friendly greeting, thank them for the enquiry and end with a kind closing line.',
+};
+
+/** Rewrites the message the user has now, so the buttons build on each other. The signed link is swapped for {{LINK}}. */
+export function buildRewritePrompt({ message, action, quote, totals, settings, offerUrl }) {
+  const current = offerUrl ? message.replaceAll(offerUrl, '{{LINK}}') : message;
+  return `${voice(settings.profile)}
+
+Here is a reply to a client. Rewrite it. ${REWRITES[action]} ${ADDRESS_RULE}
+Keep every service name and every price exactly as written: never change them, never drop one and never add new ones. Keep the signature exactly.
+${offerUrl ? 'Where the online offer link belongs, write exactly {{LINK}}.' : ''}
+
+Current message:
+<<<
+${current}
+>>>
+
+${offerFacts({ quote, totals, settings, offerUrl })}
+
+Reply only with the message text.`;
+}
+
+/** Services or prices from the offer that a text written by Claude leaves out or changes. Empty when all are there. */
+export function missingOfferFacts(text, quote, totals) {
+  const missing = [];
+  for (const { name, amount } of offerItems(quote, totals)) {
+    if (!text.includes(name)) missing.push(name);
+    else if (!text.includes(amount)) missing.push(`${name}: ${amount}`);
+  }
+  return missing;
+}
+
 export function buildFollowUpPrompt({ quote, totals, settings, offerUrl }) {
   return `${voice(settings.profile)}
 
-Write a short, polite follow up in ${languageName(quote.lang)} to a client who has not replied to an offer sent a few days ago. ${addressRule(quote)}
+Write a short, polite follow up to a client who has not replied to an offer sent a few days ago. ${ADDRESS_RULE}
 No pressure. Ask if they have questions and mention the offer is valid for ${settings.validityDays} days.
 
 ${offerFacts({ quote, totals, settings, offerUrl })}
@@ -239,7 +264,7 @@ export function buildValuePrompt({ quote, settings }) {
   const services = quote.sections.flatMap((s) => s.items ?? []).map((i) => i.name).filter(Boolean);
   return `${voice(settings.profile)}
 
-Write a short "What you gain" section for an offer in ${languageName(quote.lang)} to ${clientDescription(quote, settings)}. ${addressRule(quote)}
+Write a short "What you gain" section for an offer to ${clientDescription(quote, settings)}. ${ADDRESS_RULE}
 Services in the offer: ${services.join(', ') || '(none yet)'}.
 Give 3 to 5 points, each one short sentence, about what this client gains from working with a person rather than generating the work alone:
 fit to their brand, customers and goals, strategy and judgement, responsibility for the result, revisions, files ready to use, support after delivery.

@@ -3,12 +3,12 @@
 import { textOn } from './pdf/theme.js';
 
 export const THEMES = [
-  { id: 'brown-navy', namePl: 'Brąz i granat', nameEn: 'Brown and navy', dark: '#2B211D', accent: '#1F3A5F' },
-  { id: 'graphite-teal', namePl: 'Grafit i turkus', nameEn: 'Graphite and teal', dark: '#1F2933', accent: '#2B7A72' },
-  { id: 'olive', namePl: 'Oliwka', nameEn: 'Olive', dark: '#2C3024', accent: '#5F7233' },
-  { id: 'burgundy', namePl: 'Bordo', nameEn: 'Burgundy', dark: '#2A1E22', accent: '#8C2F45' },
-  { id: 'black-gold', namePl: 'Czerń i złoto', nameEn: 'Black and gold', dark: '#161616', accent: '#9C7A34' },
-  { id: 'sage', namePl: 'Szałwia', nameEn: 'Sage', dark: '#263029', accent: '#5E7D63' },
+  { id: 'brown-navy', nameEn: 'Brown and navy', dark: '#2B211D', accent: '#1F3A5F' },
+  { id: 'graphite-teal', nameEn: 'Graphite and teal', dark: '#1F2933', accent: '#2B7A72' },
+  { id: 'olive', nameEn: 'Olive', dark: '#2C3024', accent: '#5F7233' },
+  { id: 'burgundy', nameEn: 'Burgundy', dark: '#2A1E22', accent: '#8C2F45' },
+  { id: 'black-gold', nameEn: 'Black and gold', dark: '#161616', accent: '#9C7A34' },
+  { id: 'sage', nameEn: 'Sage', dark: '#263029', accent: '#5E7D63' },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;

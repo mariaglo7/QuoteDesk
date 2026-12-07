@@ -1,6 +1,6 @@
 // Code written with help from Claude (Anthropic)
 
-/** Maria's rule: no em dash, en dash or spaced hyphen in any text. */
+/** House rule: no em dash, en dash or spaced hyphen in any text. */
 export function stripDashes(s) {
   return String(s)
     .replace(/^[ \t]*[—–-][ \t]+/gm, '')
@@ -13,7 +13,7 @@ export function stripDashes(s) {
 
 export function slugify(s) {
   return String(s)
-    .replace(/[łŁ]/g, 'l')
+    .replace(/[\u0141\u0142]/g, 'l') // L with stroke has no NFD form
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
@@ -32,7 +32,7 @@ export function addDays(isoDate, n) {
 
 export function offerFileName(company, date) {
   const stamp = toISODate(date).replaceAll('-', '');
-  return `${slugify(company) || 'klient'}_oferta_${stamp}.pdf`;
+  return `${slugify(company) || 'client'}_offer_${stamp}.pdf`;
 }
 
 let currentCurrency = 'GBP';
@@ -43,8 +43,7 @@ export function setCurrency(currency) {
 }
 
 export function formatMoney(n, currency = currentCurrency) {
-  const locale = currency === 'GBP' ? 'en-GB' : 'pl-PL';
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0, minimumFractionDigits: 0 })
+  return new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: 0, minimumFractionDigits: 0 })
     .format(Number(n))
     .replace(/[\u00a0\u202f]/g, ' ');
 }

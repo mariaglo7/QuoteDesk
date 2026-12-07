@@ -1,14 +1,16 @@
 // Code written with help from Claude (Anthropic)
-import { t, uiLang } from '../i18n.js';
+import { t } from '../i18n.js';
 import { h, field, textInput, textArea, copyText, debounce, claudeErrorText } from './dom.js';
 import { renderSections, paintPrices } from './sections.js';
+import { savePdf } from './savePdf.js';
+import { adjustMessage } from '../messageTools.js';
 import { loadPdfAssets, loadPdfViewer, loadJsPdf } from './pdfAssets.js';
 import { calcQuote, freezePrices } from '../pricing.js';
 import { renderOfferPdf } from '../pdf/render.js';
-import { buildCopyPrompt, parseCopy, buildMessagePrompt, insertLink, buildValuePrompt, parseValue } from '../claude.js';
+import { buildCopyPrompt, parseCopy, buildValuePrompt, parseValue } from '../claude.js';
 import { fallbackMessage } from '../templates.js';
 import { makeOfferPayload, encodeOffer, signPayload, buildOfferUrl } from '../offerLink.js';
-import { formatMoney, offerFileName, stripDashes, toISODate } from '../text.js';
+import { formatMoney, offerFileName, toISODate } from '../text.js';
 
 const today = () => toISODate(new Date());
 
@@ -49,7 +51,7 @@ export function renderDesk(root, ctx, quote) {
   const side = h('div', { class: 'stack' });
   const tabBody = h('div', { class: 'stack' });
 
-  const persist = debounce(() => store.saveQuote(quote).catch(() => toast(t('Nie udało się zapisać oferty.'))), 800);
+  const persist = debounce(() => store.saveQuote(quote).catch(() => toast(t('The offer could not be saved.'))), 800);
   ctx.leave = () => {
     alive = false;
     ctx.writeValue = null;
@@ -62,20 +64,23 @@ export function renderDesk(root, ctx, quote) {
 
   function paintSummary() {
     summary.replaceChildren(
-      h('span', {}, t('Wartość orientacyjna: '), h('b', {}, formatMoney(totals.estimate.oneOff))),
-      totals.estimate.monthly ? h('span', {}, h('b', {}, `${formatMoney(totals.estimate.monthly)}/mies.`)) : '',
-      totals.needsPrice ? h('span', { class: 'pill warn' }, t('Uzupełnij ceny „Do sprawdzenia”')) : '',
+      h('span', {}, t('Estimated value: '), h('b', {}, formatMoney(totals.estimate.oneOff))),
+      totals.estimate.monthly ? h('span', {}, h('b', {}, `${formatMoney(totals.estimate.monthly)}/month`)) : '',
+      totals.needsPrice ? h('span', { class: 'pill warn' }, t('Fill in the "To check" prices')) : '',
     );
   }
 
   function changed() {
     totals = calcQuote(quote, settings);
-    paintPrices(sectionsRoot, totals, quote.lang);
+    paintPrices(sectionsRoot, totals);
     paintSummary();
     drawLockNote();
     side.querySelectorAll('.gated').forEach((b) => { b.disabled = blocked(); });
     if (!ready) return;
     if (quote.message) quote.messageStale = true;
+    // A message Claude wrote holds the old prices, so it can no longer be the original to go back to.
+    if (sample && quote.messageOriginal) quote.messageOriginal = '';
+    side.querySelector('[data-action="original"]')?.toggleAttribute('disabled', blocked() || !quote.messageOriginal);
     paintStale();
     refreshLink();
     persist();
@@ -83,7 +88,7 @@ export function renderDesk(root, ctx, quote) {
   }
 
   function paintStale() {
-    side.querySelector('.stale')?.replaceChildren(quote.message && quote.messageStale ? t('Oferta się zmieniła. Napisz wiadomość ponownie.') : '');
+    side.querySelector('.stale')?.replaceChildren(quote.message && quote.messageStale ? t('The offer changed. Write the message again.') : '');
   }
 
   function refreshLink() {
@@ -124,7 +129,7 @@ export function renderDesk(root, ctx, quote) {
   async function writeCopy(button) {
     if (!sample) return;
     if (button) button.disabled = true;
-    copyNote.textContent = t('Claude pisze teksty oferty…');
+    copyNote.textContent = t('Claude is writing the offer texts…');
     form.inert = true;
     try {
       const raw = await sample.json(buildCopyPrompt({ quote, settings }), { cache: false });
@@ -148,7 +153,7 @@ export function renderDesk(root, ctx, quote) {
       return;
     }
     if (button) button.disabled = true;
-    copyNote.textContent = t('Claude pisze sekcję „Co zyskujecie”…');
+    copyNote.textContent = t('Claude is writing the "What you gain" section…');
     form.inert = true;
     try {
       const value = parseValue(await sample.json(buildValuePrompt({ quote, settings }), { cache: false }));
@@ -169,93 +174,106 @@ export function renderDesk(root, ctx, quote) {
   }
   ctx.writeValue = sample ? writeValue : null;
 
-  async function writeMessage(tone, area, button) {
+  async function writeMessage(action, area, buttons) {
     const url = await offerUrl();
-    if (!sample) {
-      quote.message = fallbackMessage({ quote, totals, settings, offerUrl: url });
-    } else {
-      button.disabled = true;
-      area.value = t('Claude pisze wiadomość…');
-      try {
-        const { text, truncated } = await sample(buildMessagePrompt({ quote, totals, settings, offerUrl: url, tone }), {
-          cache: false,
-          onText: ({ text: partial }) => { area.value = partial; },
-        });
-        quote.message = insertLink(stripDashes(text), url);
-        if (truncated) toast(t('Wiadomość została ucięta, napisz ją ponownie.'));
-      } catch (e) {
+    const before = area.value;
+    for (const b of buttons) b.disabled = true;
+    if (sample && action !== 'original') area.value = t('Claude is writing the message…');
+    try {
+      const result = await adjustMessage({
+        action, quote, totals, settings, offerUrl: url, sample,
+        onText: ({ text: partial }) => { area.value = partial; },
+      });
+      quote.message = result.message;
+      quote.messageStyle = result.style;
+      quote.messageOriginal = result.original;
+      if (result.truncated) toast(t('The message was cut off, write it again.'));
+    } catch (e) {
+      if (e?.code === 'prices_changed') {
+        toast(t('Claude changed a price or a service, so the message was kept as it was.'));
+        quote.message = before;
+      } else {
         toast(claudeErrorText(e));
-        quote.message = fallbackMessage({ quote, totals, settings, offerUrl: url });
+        if (action === 'write' || !before) quote.message = fallbackMessage({ quote, totals, settings, offerUrl: url });
+        else quote.message = before;
       }
-      button.disabled = false;
     }
     area.value = quote.message;
     quote.messageStale = false;
     paintStale();
     persist();
+    for (const b of buttons) b.disabled = blocked() || (b.dataset.action === 'original' && !quote.messageOriginal);
   }
 
   function messageTab() {
-    const area = textArea(quote, 'message', persist, { class: 'message', 'aria-label': t('Wiadomość do klienta'), placeholder: t('Tu pojawi się wiadomość do klienta.') });
-    const write = (tone) => (e) => writeMessage(tone, area, e.currentTarget);
+    const area = textArea(quote, 'message', persist, { class: 'message', 'aria-label': t('Message to the client'), placeholder: t('The client message appears here.') });
+    const buttons = [];
+    const button = (action, label, primary = false) => {
+      const b = h('button', {
+        class: primary ? 'btn primary gated' : 'btn gated',
+        'data-action': action,
+        disabled: blocked() || (action === 'original' && !quote.messageOriginal),
+        onClick: () => writeMessage(action, area, buttons),
+      }, label);
+      buttons.push(b);
+      return b;
+    };
     return [
       h('div', { class: 'row' },
-        h('button', { class: 'btn primary gated', disabled: blocked(), onClick: write('default') }, quote.message ? t('Napisz ponownie') : t('Napisz wiadomość')),
-        h('button', { class: 'btn gated', disabled: blocked(), onClick: write('shorter') }, t('Krócej')),
-        h('button', { class: 'btn gated', disabled: blocked(), onClick: write('warmer') }, t('Cieplej')),
-        h('button', { class: 'btn', onClick: () => copyText(area.value, area, toast) }, t('Kopiuj')),
+        button('write', quote.message ? t('Write again') : t('Write message'), true),
+        button('shorter', t('Shorter')),
+        button('longer', t('Longer')),
+        button('warmer', t('Warmer')),
+        button('original', t('Original')),
+        h('button', { class: 'btn', onClick: () => copyText(area.value, area, toast) }, t('Copy')),
       ),
-      h('p', { class: 'small error stale' }, quote.message && quote.messageStale ? t('Oferta się zmieniła. Napisz wiadomość ponownie.') : ''),
+      h('p', { class: 'small error stale' }, quote.message && quote.messageStale ? t('The offer changed. Write the message again.') : ''),
       area,
     ];
   }
 
   function pdfTab() {
     const warning = h('p', { class: 'small error' });
-    const pages = h('div', { class: 'pdf-pages' }, h('p', { class: 'small muted' }, t('Przygotowuję podgląd…')));
-    const download = async () => {
-      try {
-        const doc = await buildPdf();
-        const filename = offerFileName(quote.client.company || quote.client.name, new Date());
-        if (downloads) await downloads.save({ filename, data: doc.output('arraybuffer') });
-        else doc.save(filename);
-      } catch (e) {
-        if (e?.code !== 'cancelled') toast(t('Nie udało się zapisać PDF.'));
-      }
-    };
+    const pages = h('div', { class: 'pdf-pages' }, h('p', { class: 'small muted' }, t('Preparing the preview…')));
+    const download = () => savePdf({
+      build: buildPdf,
+      filename: offerFileName(quote.client.company || quote.client.name, new Date()),
+      downloads,
+      toast,
+    });
     (async () => {
       if (blocked()) {
-        pages.replaceChildren(h('p', { class: 'small muted' }, t('Podgląd pojawi się, gdy oferta będzie mieć sekcje i ceny.')));
+        pages.replaceChildren(h('p', { class: 'small muted' }, t('The preview appears when the offer has sections and prices.')));
         return;
       }
       try {
         const [doc, pdfjs] = await Promise.all([buildPdf(), loadPdfViewer()]);
-        if (lastReport.overflow.length) warning.textContent = t('Część tekstu nie zmieściła się w PDF. Skróć: {v}', { v: lastReport.overflow.join(', ') });
+        if (lastReport.overflow.length) warning.textContent = t('Some text did not fit in the PDF. Shorten: {v}', { v: lastReport.overflow.join(', ') });
         const pdf = await pdfjs.getDocument({ data: new Uint8Array(doc.output('arraybuffer')) }).promise;
         const canvases = [];
         for (let n = 1; n <= pdf.numPages; n += 1) {
           const page = await pdf.getPage(n);
           const viewport = page.getViewport({ scale: 1.5 });
-          const canvas = h('canvas', { width: viewport.width, height: viewport.height, 'aria-label': t('Strona {n}', { n }) });
+          const canvas = h('canvas', { width: viewport.width, height: viewport.height, 'aria-label': t('Page {n}', { n }) });
           await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
           canvases.push(canvas);
         }
         pages.replaceChildren(...canvases);
       } catch {
-        pages.replaceChildren(h('p', { class: 'small muted' }, t('Podgląd jest niedostępny, ale PDF możesz pobrać.')));
+        pages.replaceChildren(h('p', { class: 'small muted' }, t('The preview is not available, but you can download the PDF.')));
       }
     })();
-    return [h('div', { class: 'row' }, h('button', { class: 'btn primary gated', disabled: blocked(), onClick: download }, t('Pobierz PDF'))), warning, pages];
+    return [h('div', { class: 'row' }, h('button', { class: 'btn primary gated', disabled: blocked(), onClick: download }, t('Download PDF'))), warning, pages];
   }
 
   function linkTab() {
-    if (!settings.linkSecret) return [h('p', {}, t('Brakuje klucza do linków. Uzupełnij go w Ustawieniach.'))];
-    const input = h('input', { class: 'offer-link', readOnly: true, 'aria-label': t('Link do oferty') });
+    if (!settings.linkSecret) return [h('p', {}, t('The link key is missing. Add it in Settings.'))];
+    const input = h('input', { class: 'offer-link', readOnly: true, 'aria-label': t('Offer link') });
     offerUrl().then((url) => { input.value = url; });
     return [
-      h('p', { class: 'small muted' }, t('Klient zobaczy skrót oferty i przycisk „Chcę rozmawiać”. Pełne opisy są w PDF.')),
+      h('p', { class: 'small muted' }, t('The client sees an offer summary and a "Let\'s talk" button. Full descriptions are in the PDF.')),
       input,
-      h('div', {}, h('button', { class: 'btn primary gated copy-link', disabled: blocked(), onClick: () => copyText(input.value, input, toast) }, t('Kopiuj link do oferty'))),
+      h('div', {}, h('button', { class: 'btn primary gated copy-link', disabled: blocked(), onClick: () => copyText(input.value, input, toast) }, t('Copy offer link'))),
     ];
   }
 
@@ -265,11 +283,11 @@ export function renderDesk(root, ctx, quote) {
   }
 
   function drawLockNote() {
-    side.querySelector('.lock')?.replaceChildren(blocked() ? t('Najpierw dodaj sekcje i uzupełnij wszystkie ceny.') : '');
+    side.querySelector('.lock')?.replaceChildren(blocked() ? t('First add sections and fill in all prices.') : '');
   }
 
   function drawSide() {
-    const tabs = [['message', t('Wiadomość')], ['pdf', 'PDF'], ...(settings.offerBaseUrl ? [['link', t('Link')]] : [])];
+    const tabs = [['message', t('Message')], ['pdf', 'PDF'], ...(settings.offerBaseUrl ? [['link', t('Link')]] : [])];
     if (tab === 'link' && !settings.offerBaseUrl) tab = 'message';
     side.replaceChildren(
       h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label]) => h('button', { class: id === tab ? 'on' : '', role: 'tab', onClick: () => { tab = id; drawSide(); } }, t(label)))),
@@ -282,15 +300,15 @@ export function renderDesk(root, ctx, quote) {
             quote.sections = freezePrices(quote, totals);
             quote.status = 'sent';
             quote.sentAt = new Date().toISOString();
-            store.saveQuote(quote).catch(() => toast(t('Nie udało się zapisać oferty.')));
-            toast(t('Oznaczono jako wysłaną'));
+            store.saveQuote(quote).catch(() => toast(t('The offer could not be saved.')));
+            toast(t('Marked as sent'));
             const stale = quote.messageStale;
             drawForm();
             quote.messageStale = stale;
             drawSide();
           },
-        }, quote.status === 'draft' ? t('Oznacz jako wysłaną') : t('Wysłana')),
-        h('button', { class: 'btn link', onClick: () => navigate('quotes') }, t('Wszystkie oferty')),
+        }, quote.status === 'draft' ? t('Mark as sent') : t('Sent')),
+        h('button', { class: 'btn link', onClick: () => navigate('quotes') }, t('All offers')),
       ),
     );
     drawLockNote();
@@ -302,19 +320,19 @@ export function renderDesk(root, ctx, quote) {
     const drawChips = () => typeChips.replaceChildren(...settings.clientTypes.map((c) => h('button', {
       class: `chip ${quote.clientTypeId === c.id ? 'on' : ''}`,
       onClick: () => { quote.clientTypeId = c.id; drawChips(); changed(); },
-    }, `${uiLang() === 'en' ? c.labelEn : c.labelPl} ×${c.multiplier}`)));
+    }, `${c.labelEn} ×${c.multiplier}`)));
     drawChips();
     return h('section', { class: 'card' },
-      h('h2', {}, t('Klient')),
+      h('h2', {}, t('Client')),
       h('div', { class: 'grid2' },
-        field(t('Firma'), textInput(quote.client, 'company', changed)),
-        field(t('Imię i nazwisko'), textInput(quote.client, 'name', changed)),
+        field(t('Company'), textInput(quote.client, 'company', changed)),
+        field(t('Full name'), textInput(quote.client, 'name', changed)),
       ),
       typeChips,
       h('div', { class: 'row' },
-        h('label', { class: 'c' }, h('input', { type: 'checkbox', checked: quote.rush, onChange: (e) => { quote.rush = e.target.checked; changed(); } }), t('Ekspres +{n}%', { n: Math.round(settings.rushRate * 100) })),
-        quote.deadline ? h('span', { class: 'pill' }, t('Termin: {v}', { v: quote.deadline })) : '',
-        quote.budget ? h('span', { class: 'pill' }, t('Budżet: {v}', { v: quote.budget })) : '',
+        h('label', { class: 'c' }, h('input', { type: 'checkbox', checked: quote.rush, onChange: (e) => { quote.rush = e.target.checked; changed(); } }), t('Rush +{n}%', { n: Math.round(settings.rushRate * 100) })),
+        quote.deadline ? h('span', { class: 'pill' }, t('Deadline: {v}', { v: quote.deadline })) : '',
+        quote.budget ? h('span', { class: 'pill' }, t('Budget: {v}', { v: quote.budget })) : '',
       ),
     );
   }
@@ -322,18 +340,18 @@ export function renderDesk(root, ctx, quote) {
   function sourceCard() {
     if (!quote.sourceMessage) return '';
     return h('section', { class: 'card' },
-      h('h2', {}, t('Wiadomość od klienta')),
+      h('h2', {}, t('Client message')),
       h('p', { class: 'source' }, highlighted(quote.sourceMessage, quote.highlights)),
-      quote.missing.length ? h('div', { class: 'stack' }, h('p', { class: 'small muted' }, t('Czego brakuje:')), h('ul', { style: 'margin:0;padding-left:18px' }, quote.missing.map((m) => h('li', {}, m)))) : '',
+      quote.missing.length ? h('div', { class: 'stack' }, h('p', { class: 'small muted' }, t('What is missing:')), h('ul', { style: 'margin:0;padding-left:18px' }, quote.missing.map((m) => h('li', {}, m)))) : '',
     );
   }
 
   function coverCard() {
     const redraw = () => drawForm();
     const needRows = quote.needs.map((need, i) => h('div', { class: 'row' },
-      h('div', { style: 'width:120px' }, field(t('Etykieta'), textInput(need, 'label', changed))),
-      h('div', { class: 'grow' }, field(t('Opis'), textInput(need, 'text', changed))),
-      h('button', { class: 'btn small', onClick: () => { quote.needs.splice(i, 1); redraw(); changed(); } }, t('Usuń')),
+      h('div', { style: 'width:120px' }, field(t('Label'), textInput(need, 'label', changed))),
+      h('div', { class: 'grow' }, field(t('Description'), textInput(need, 'text', changed))),
+      h('button', { class: 'btn small', onClick: () => { quote.needs.splice(i, 1); redraw(); changed(); } }, t('Remove')),
     ));
     const upload = async (e) => {
       const file = e.target.files[0];
@@ -343,15 +361,15 @@ export function renderDesk(root, ctx, quote) {
         redraw();
         changed();
       } catch {
-        toast(t('Nie udało się dodać grafiki.'));
+        toast(t('The image could not be added.'));
       }
     };
     return h('section', { class: 'card' },
-      h('h2', {}, t('Okładka')),
+      h('h2', {}, t('Cover')),
       needRows,
-      h('div', {}, h('button', { class: 'btn small', onClick: () => { quote.needs.push({ label: '', text: '' }); redraw(); } }, t('Dodaj wiersz „Czego potrzebujecie”'))),
-      field(t('Grafika w ciemnym panelu, bez niej pokaże się Twoje logo'), h('input', { type: 'file', accept: 'image/*', onChange: upload })),
-      quote.coverAssetId ? h('div', {}, h('button', { class: 'btn small', onClick: () => { quote.coverAssetId = null; redraw(); changed(); } }, t('Usuń grafikę'))) : '',
+      h('div', {}, h('button', { class: 'btn small', onClick: () => { quote.needs.push({ label: '', text: '' }); redraw(); } }, t('Add a "What you need" row'))),
+      field(t('Image for the dark panel, without it your logo is shown'), h('input', { type: 'file', accept: 'image/*', onChange: upload })),
+      quote.coverAssetId ? h('div', {}, h('button', { class: 'btn small', onClick: () => { quote.coverAssetId = null; redraw(); changed(); } }, t('Remove image'))) : '',
     );
   }
 
@@ -363,7 +381,7 @@ export function renderDesk(root, ctx, quote) {
       coverCard(),
       sectionsRoot,
       h('div', { class: 'row' },
-        sample ? h('button', { class: 'btn', onClick: (e) => writeCopy(e.currentTarget) }, t('Napisz teksty')) : '',
+        sample ? h('button', { class: 'btn', onClick: (e) => writeCopy(e.currentTarget) }, t('Write texts')) : '',
         copyNote,
       ),
     );
@@ -371,7 +389,7 @@ export function renderDesk(root, ctx, quote) {
   }
 
   root.append(h('div', { class: 'page' },
-    h('div', { class: 'row' }, h('h1', { class: 'grow' }, quote.client.company || quote.client.name || t('Nowa oferta')), summary),
+    h('div', { class: 'row' }, h('h1', { class: 'grow' }, quote.client.company || quote.client.name || t('New offer')), summary),
     h('div', { class: 'desk' }, form, h('aside', { class: 'card side' }, side)),
   ));
   drawForm();

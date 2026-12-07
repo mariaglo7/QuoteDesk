@@ -2,8 +2,8 @@
 // Saves to the private db of the signed in viewer, or to this browser when db is not available.
 import { DEFAULT_SETTINGS } from './defaults.js';
 
-const LOCAL_SETTINGS = 'wyceny.settings';
-const LOCAL_QUOTES = 'wyceny.quotes';
+const LOCAL_SETTINGS = 'quotedesk.settings';
+const LOCAL_QUOTES = 'quotedesk.quotes';
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 

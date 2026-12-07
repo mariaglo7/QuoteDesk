@@ -3,22 +3,15 @@
 import { THEME as T, textOn, accentOnDark } from './theme.js';
 import { formatMoney, addDays } from '../text.js';
 import { displayName } from '../profile.js';
+import { sectionTotal } from '../pricing.js';
 
 export const LABELS = {
-  pl: {
-    offerFor: 'Oferta dla', forPerson: 'Dla:', validUntil: 'Oferta ważna do', needs: 'Czego potrzebujecie', needsTy: 'Czego potrzebujesz', page: 'Strona',
-    recommended: 'Polecam', perMonth: '/ mies.', from: 'od', oneOff: 'jednorazowo', included: 'W cenie', files: 'Pliki',
-    time: 'Czas', timeDefault: 'Termin realizacji do ustalenia.', terms: 'Warunki', online: 'Oferta online:',
-    hostingerEyebrow: 'Strona internetowa', hostingerTitle: 'Hosting i domena',
-    hostingerIntro: 'Hosting i domenę kupujesz na swoim koncie, dzięki czemu strona zawsze należy do Ciebie.',
-  },
-  en: {
-    offerFor: 'Offer for', forPerson: 'For:', validUntil: 'Offer valid until', needs: 'What you need', needsTy: 'What you need', page: 'Page',
-    recommended: 'Recommended', perMonth: '/ month', from: 'from', oneOff: 'one off', included: 'Included', files: 'Files',
-    time: 'Timing', timeDefault: 'Delivery date to be agreed.', terms: 'Terms', online: 'Online offer:',
-    hostingerEyebrow: 'Website', hostingerTitle: 'Hosting and domain',
-    hostingerIntro: 'You buy hosting and the domain on your own account, so the website always belongs to you.',
-  },
+  offerFor: 'Offer for', forPerson: 'For:', validUntil: 'Offer valid until', needs: 'What you need', page: 'Page',
+  recommended: 'Recommended', perMonth: '/ month', from: 'from', oneOff: 'one off', included: 'Included', files: 'Files',
+  time: 'Timing', timeDefault: 'Delivery date to be agreed.', terms: 'Terms', online: 'Online offer:',
+  total: 'Total', contact: 'Contact',
+  hostingerEyebrow: 'Website', hostingerTitle: 'Hosting and domain',
+  hostingerIntro: 'You buy hosting and the domain on your own account, so the website always belongs to you.',
 };
 
 
@@ -170,7 +163,7 @@ export function drawCover(doc, { profile, coverImage, quote, L, flow, today, set
   const needsTop = Math.max(y + 34, 788 - rowsHeight - 30);
   if (rows.length) {
     setText(doc, 'medium', 7.5, T.muted);
-    doc.text((quote.address === 'wy' ? L.needs : L.needsTy).toUpperCase(), m, needsTop, { charSpace: 1.8 });
+    doc.text(L.needs.toUpperCase(), m, needsTop, { charSpace: 1.8 });
     let ry = needsTop + 15;
     for (const row of rows) {
       hairline(doc, m, ry, T.panelX - 28);
@@ -335,12 +328,27 @@ export function measureServiceRow(item, flow) {
   return { nameLines, nameExtra, lines, clipped, height: 34 + nameExtra + lines.length * 14.5 + 12 };
 }
 
+const TOTAL_HEIGHT = 40;
+
+/** "£1,155", "£1,155 + £50 / month" or "from £450"; amounts come from pricing.js. */
+export function totalLabel(total, L) {
+  const parts = [];
+  if (total.oneOff || !total.monthly) parts.push(formatMoney(total.oneOff));
+  if (total.monthly) parts.push(`${formatMoney(total.monthly)} ${L.perMonth}`);
+  return `${total.priceFrom ? `${L.from} ` : ''}${parts.join(' + ')}`;
+}
+
 export function drawServiceRows(doc, section, totals, flow, L, report) {
   const right = T.margin + T.contentWidth;
-  for (const item of section.items) {
+  const total = sectionTotal(section, totals);
+  // One service already shows its own price, so the total line starts at two.
+  const showTotal = total.complete && section.items.length > 1;
+  section.items.forEach((item, index) => {
     const { nameLines, nameExtra, lines, clipped, height } = measureServiceRow(item, flow);
     if (clipped) report.overflow.push(item.name);
-    flow.ensure(height);
+    // The total line never stays alone at the top of a page: it moves with the last row.
+    const isLast = index === section.items.length - 1;
+    flow.ensure(height + (isLast && showTotal ? TOTAL_HEIGHT + 12 : 0));
     const y = flow.y;
     const priced = totals.items[item.id];
     hairline(doc, T.margin, y, right);
@@ -356,9 +364,21 @@ export function drawServiceRows(doc, section, totals, flow, L, report) {
     setText(doc, 'light', 8.8, T.ink);
     drawLines(doc, lines, T.margin, y + 46 + nameExtra, 8.8, 1.65);
     flow.y = y + height;
+  });
+  if (!showTotal) {
+    hairline(doc, T.margin, flow.y, right);
+    flow.y += 12;
+    return;
   }
-  hairline(doc, T.margin, flow.y, right);
-  flow.y += 12;
+  const y = flow.y;
+  const label = totalLabel(total, L);
+  hairline(doc, T.margin, y, right, T.ink, 1.3);
+  setText(doc, 'medium', 11.5, T.ink);
+  doc.text(L.total, T.margin, y + 25);
+  setText(doc, 'semibold', 14, T.ink);
+  doc.text(label, right, y + 25.5, { align: 'right' });
+  report.sectionTotals?.push({ page: doc.getNumberOfPages(), label, y });
+  flow.y = y + TOTAL_HEIGHT + 12;
 }
 
 const bundleLines = (bundle, flow) => flow.wrap(bundle.name, 'light', 9.3, 360);
@@ -472,8 +492,8 @@ export function drawValue(doc, section, flow) {
   flow.y += 14;
 }
 
-export function drawInfoCards(doc, section, flow, L, settings, lang) {
-  const defaults = settings.infoCards[lang];
+export function drawInfoCards(doc, section, flow, L, settings) {
+  const defaults = settings.infoCards.en;
   const cards = [
     [L.included, (section.included || defaults.included).replaceAll('{rounds}', settings.profile.includedRounds)],
     [L.files, section.files || defaults.files],
@@ -566,6 +586,51 @@ export function drawTerms(doc, { terms, flow, L, offerUrl, extraRound, rounds, r
     y += 22;
   }
   flow.y = y;
+}
+
+const withScheme = (url) => (/^https?:\/\//i.test(url) ? url : `https://${url}`);
+
+/** Who to contact, so a client who only has the PDF can reply. Empty fields are left out. */
+export function contactRows(profile) {
+  const name = profile.ownerName || profile.businessName || '';
+  const business = profile.ownerName && profile.businessName && profile.businessName !== profile.ownerName ? profile.businessName : '';
+  return {
+    who: [name, business].filter(Boolean).join(', '),
+    links: [
+      profile.email && { text: profile.email, url: `mailto:${profile.email}` },
+      profile.website && { text: profile.website.replace(/^https?:\/\//i, ''), url: withScheme(profile.website) },
+    ].filter(Boolean),
+    all: [name, business, profile.email, profile.website && profile.website.replace(/^https?:\/\//i, '')].filter(Boolean),
+  };
+}
+
+/** Two lines after the terms: who, then email and website as links. */
+export function drawContact(doc, { profile, flow, L, report }) {
+  const { who, links, all } = contactRows(profile);
+  if (!all.length) return;
+  const height = 34 + (who ? 15 : 0) + (links.length ? 15 : 0) + 6;
+  flow.ensure(height);
+  let y = flow.y + 12;
+  setText(doc, 'medium', 7.5, T.muted);
+  doc.text(L.contact.toUpperCase(), T.margin, y, { charSpace: 1.8 });
+  y += 22;
+  if (who) {
+    setText(doc, 'medium', 10, T.ink);
+    doc.text(doc.splitTextToSize(who, T.contentWidth)[0], T.margin, y);
+    y += 15;
+  }
+  if (links.length) {
+    setText(doc, 'light', 9.5, T.ink);
+    let x = T.margin;
+    for (const link of links) {
+      const text = doc.splitTextToSize(link.text, (T.contentWidth - 24) / links.length)[0];
+      doc.textWithLink(text, x, y, { url: link.url });
+      x += doc.getTextWidth(text) + 24;
+    }
+    y += 15;
+  }
+  report.contact = { page: doc.getNumberOfPages(), rows: all, bottom: y };
+  flow.y = y + 6;
 }
 
 export function drawHostingerPage(doc, { text, flow, L }) {
