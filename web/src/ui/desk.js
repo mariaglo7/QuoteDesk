@@ -4,6 +4,7 @@ import { h, field, textInput, textArea, copyText, debounce, claudeErrorText } fr
 import { renderSections, paintPrices } from './sections.js';
 import { savePdf } from './savePdf.js';
 import { adjustMessage } from '../messageTools.js';
+import { offerRecipient } from '../quote.js';
 import { loadPdfAssets, loadPdfViewer, loadJsPdf } from './pdfAssets.js';
 import { calcQuote, freezePrices } from '../pricing.js';
 import { renderOfferPdf } from '../pdf/render.js';
@@ -234,10 +235,12 @@ export function renderDesk(root, ctx, quote) {
 
   function pdfTab() {
     const warning = h('p', { class: 'small error' });
+    // Found in the user test (P1): with no client yet the cover said only "Offer for".
+    const noClient = offerRecipient(quote) ? '' : h('p', { class: 'small error no-client' }, t('The cover has no client yet. Add the company or the client\'s name under Client.'));
     const pages = h('div', { class: 'pdf-pages' }, h('p', { class: 'small muted' }, t('Preparing the preview…')));
     const download = () => savePdf({
       build: buildPdf,
-      filename: offerFileName(quote.client.company || quote.client.name, new Date()),
+      filename: offerFileName(offerRecipient(quote), new Date()),
       downloads,
       toast,
     });
@@ -263,7 +266,7 @@ export function renderDesk(root, ctx, quote) {
         pages.replaceChildren(h('p', { class: 'small muted' }, t('The preview is not available, but you can download the PDF.')));
       }
     })();
-    return [h('div', { class: 'row' }, h('button', { class: 'btn primary gated', disabled: blocked(), onClick: download }, t('Download PDF'))), warning, pages];
+    return [h('div', { class: 'row' }, h('button', { class: 'btn primary gated', disabled: blocked(), onClick: download }, t('Download PDF'))), noClient, warning, pages];
   }
 
   function linkTab() {

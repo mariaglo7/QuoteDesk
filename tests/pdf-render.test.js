@@ -308,3 +308,18 @@ test('contact block leaves out empty fields and is skipped when the profile is e
   const empty = { ...S, profile: { ...S.profile, ownerName: '', businessName: '', email: '', website: '' } };
   assert.equal(render(simple(), empty).report.contact, undefined);
 });
+
+test('a cover with no client name says "Your offer" and never a bare "Offer for"', () => {
+  const { all, texts, report } = render(simple({ client: { name: '', company: '', email: '' } }));
+  assert.ok(all.includes('Your offer'), all.slice(0, 300));
+  assert.ok(!texts.some((t) => /^Offer for\.?$/.test(String(t).trim())), 'no bare "Offer for" on the cover');
+  assert.ok(!all.includes('Offer for '), 'no page header with an empty client');
+  assert.equal(report.cover.noClient, true);
+});
+
+test('a cover with only the person\'s name uses it', () => {
+  const { all, report } = render(simple({ client: { name: 'Kate Baker', company: '', email: '' } }));
+  assert.ok(all.includes('Kate Baker'));
+  assert.ok(!all.includes('Your offer'));
+  assert.equal(report.cover.noClient, false);
+});

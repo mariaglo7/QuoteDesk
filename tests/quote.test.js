@@ -16,3 +16,10 @@ test('a new quote has no language or form of address to choose', () => {
   assert.equal('lang' in quote, false);
   assert.equal('address' in quote, false);
 });
+
+test('offerRecipient prefers the company, then the person, else nothing', async () => {
+  const { offerRecipient } = await import('../web/src/quote.js');
+  assert.equal(offerRecipient({ client: { name: 'Kate', company: 'Bakehouse' } }), 'Bakehouse');
+  assert.equal(offerRecipient({ client: { name: ' Kate ', company: ' ' } }), 'Kate');
+  assert.equal(offerRecipient({ client: { name: '', company: '' } }), '');
+});
