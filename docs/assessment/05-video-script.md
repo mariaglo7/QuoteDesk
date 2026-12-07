@@ -1,80 +1,115 @@
-# QuoteDesk: video script (about 8 to 9 minutes)
+# QuoteDesk: video script (about 9 minutes)
 
 > Record your screen with your voice. On a Mac: Cmd + Shift + 5, choose "Record Entire Screen", and choose your microphone in Options.
-> Before you start: open the app in a private window, close other tabs and notifications, and have the project open in VS Code or Finder.
-> Read the lines below in a calm voice. Lines in [brackets] are what to show on screen. Parts marked YOUR WORDS you say yourself.
-> Check the time limit in the brief (10 minutes or less).
+> Before you start: open https://mariaglo7.github.io/QuoteDesk/ in a NEW private window, so the intro plays and the app is empty. Close other tabs and notifications. Have the project folder open in Finder or VS Code and a terminal ready in the project folder.
+> Lines in [brackets] are what to show on screen. Read the rest in a calm voice. About 1,150 words, so about 9 minutes at a normal pace. The limit is 10 minutes.
+> The brief asks for six parts in the video. They are marked like this: (Brief 1) to (Brief 6).
+> Delete every line that starts with ">" before you submit, or keep this file only as your notes.
 
-## 1. Intro (0:00 to 0:45)
+## 1. Who I am and the problem (0:00 to 1:15) (Brief 1)
 
-[Show the app start screen]
+[The app start: the intro plays. Let it run.]
 
 "Hi, my name is Maria and my student number is 2607135. This is QuoteDesk, my project for CE3026 Autonomous Coding.
-QuoteDesk is a quote app for freelancers. It helps you turn a message from a client into a clear offer and a PDF in a few minutes."
 
-YOUR WORDS: one or two sentences on why you built it, from your own freelance work.
+I am a freelance web and graphic designer and social media manager. My clients are small local businesses, like cafes and beauty salons. I get about five enquiries a month, mostly through Facebook or my website.
 
-## 2. Setting up (0:45 to 2:00)
+Making one offer took me between thirty minutes and three hours. The hardest part was not the typing. It was deciding on the price, and writing the offer so the client understands it. Prices on the market now vary a lot, because people think AI can do the work for them. In September I priced a website at six hundred and fifty pounds, and the client decided to build it himself with AI.
 
-[Choose a profession, type a business name, your name and email. Show the name in the top bar.]
+The idea came from my own work, before I used any AI: I had to prepare several offers at the same time and I wanted to make my work easier."
 
-"First, the user sets up their business. They choose their profession, and the app loads a starting price list for it.
-The details are saved in the browser, so they are still there after a reload."
+## 2. What I decided to build (1:15 to 2:00) (Brief 2)
 
-[Open a service, type a price and a market range. Click Save settings.]
+[Show docs/superpowers/specs/2026-11-19-generalise-design.md and docs/assessment/testing/01-test-plan.md, scroll slowly.]
 
-"Here I set my own price for a service, and the usual market range. The app later shows if my quote is inside that range."
+"QuoteDesk turns a client message into a priced offer, a reply message and a PDF. At my pitch the feedback was that it should help other freelancers too, so the app is not only for me. Any creative freelancer can set up their own business, prices and profession.
 
-## 3. Making a quote (2:00 to 4:00)
+I set measurable goals. A ready offer in ten minutes or less. More confidence in the price. And a tester would send the offer with only small edits.
 
-[Open New quote. Paste a sample client message. Click Read message or start from scratch.]
+Some things are out of scope on purpose: invoices, payments and sending emails for the user. The freelancer always checks and sends the offer themselves."
 
-"Now a client sends a message. I paste it here. With an API key, Claude reads the message and suggests services. Without a key, the app still works with templates."
+## 3. The app (2:00 to 5:15) (Brief 4)
 
-[Add company name, choose client type, tick rush fee. Add services from the price list.]
+[The intro has finished. Settings opens.]
 
-"I choose the client type and a rush fee. The app shows the maths on each item. For example 300 times 1.2 times 1.25 gives £450."
+"When the app starts for the first time, it opens Settings.
 
-[Add an item with no price to show the "To check" badge.]
+First I set up my business. I type my business name, my name, my email and my website. I choose my profession, here graphic designer, and I get a starting price list. The prices are empty, because every freelancer enters their own."
 
-"If a price is missing, the item is marked To check, and the message button is blocked. This stops me from sending a quote with a mistake."
+[Type the details. Show the business name in the top bar. Choose Graphic designer.]
 
-## 4. Message and PDF (4:00 to 5:00)
+"Now I enter my own prices, for example for a logo and for a brand guide. I can also add a market range, so the app later shows if my price is inside it."
 
-[Open Write message, then the PDF tab. Download the PDF and open it.]
+[Type prices for Logo and Brand guide.]
 
-"The app writes a reply to the client with the prices, revisions and deposit. Then I can download the offer as a PDF with my details and the total."
+"If a service is missing, I add it. Here I add a large format banner with my price."
 
-## 5. Offers list (5:00 to 5:30)
+[Click Add service. The new service opens. Type "Large format banner" and a price.]
 
-[Open Offers. Change the status of the quote.]
+"Now a client sends a message. I paste it here. On this demo there is no API key, so the app tells me to start from scratch and build the offer by hand. With my own Anthropic key, Claude would read the message and suggest services from my price list."
 
-"Every quote is saved as a draft on its own. Here I can see all my offers and change their status."
+[New quote. Paste: "Hi, I am opening a bakery next month. I need a logo, full branding and a large banner for the shop front. How much would it cost?" Show the yellow note. Click Start from scratch.]
 
-## 6. How I built it with AI (5:30 to 7:00)
+"I type the client's company and choose the client type. A local business has a multiplier of one point two, and I can add a rush fee. The app shows the maths on every line. I add the services from my price list, and the prices come over automatically."
 
-[Show the project folder, the AI working log and the tests running in the terminal.]
+[Type the company and name. Choose Local business. Add Logo, Brand guide and the banner from the price list.]
 
-"I built QuoteDesk with Claude Code. I kept a working log with my prompts, what changed and how I checked it."
+"If a price is missing, the line is marked To check, and the message and the PDF are blocked. That stops me from sending an offer with a mistake."
 
-[Run the tests and show the result.]
+[If you want, add a service with no price to show "To check", then remove it.]
 
-"The project has automated tests. Right now ... tests pass."
+"Now the reply. The app writes a message with the prices, the revisions and the deposit. I can make it shorter, longer or warmer, and go back to the original. The prices never change."
 
-YOUR WORDS: one example where AI helped a lot, and one where it got something wrong and how you noticed.
+[Message tab. Click Write message, then Warmer, then Longer, then Original.]
 
-## 7. Testing (7:00 to 8:00)
+"And the PDF, with my details, a total and my contact details at the end. When I download it, the app confirms it."
 
-[Show the user test results file and the AI expert review file.]
+[PDF tab. Scroll the preview. Click Download PDF and show "PDF downloaded". Open the PDF.]
 
-"I tested the app with two real users, P1 and P2, and with an expert review done by AI, which I report separately."
+"Every offer is saved in the browser. In the offers list I can change the status, for example to Sent."
 
-YOUR WORDS: the SUS scores, the biggest problem the testers found, and what you changed because of it.
+[Offers. Change the status to Sent.]
 
-## 8. Ending (8:00 to 8:45)
+## 4. How it works inside (5:15 to 6:00) (Brief 4)
 
-[Back to the app start screen.]
+[Show web/src/pricing.js, then web/src/claude.js, briefly.]
 
-YOUR WORDS: what you learned, and what you would add next.
+"Some decisions were important for safety. Prices are always calculated in code, from the user's own price list. Claude never sets a price. Everything Claude sends back is checked strictly, and if a rewritten message drops or changes a price, the app refuses it. The signed offer link is added by code, never by the AI. And the data stays in the user's own browser."
 
-"Thank you for watching."
+## 5. How I worked with AI (6:00 to 7:15) (Brief 3)
+
+[Show CLAUDE.md, then docs/assessment/02-ai-working-log.md.]
+
+"I built QuoteDesk with Claude Code. The file CLAUDE.md gives the agent the rules of the project: prices only in code, AI output is untrusted, no secrets, English only. I worked in small steps. For most steps the agent wrote a test that failed first, then the code, then all the tests ran, and the work was saved in commits, so I could check it and undo it.
+
+I kept a working log with my prompts and every correction. One example: when I used the app, the Warmer button did nothing. I asked the agent to find the cause first. Without an API key, every button used the same template. It was fixed, tests were added for each button, and I checked it again in the browser.
+
+What I learned: a prompt is not one task, like make me a quote app. It is a whole set of sentences that describe the idea as precisely as possible."
+
+## 6. Testing (7:15 to 8:15) (Brief 5)
+
+[In the terminal run: npm test. Show the result.]
+
+"The project has automated tests. Right now 223 tests pass."
+
+[Show docs/assessment/testing/05-results.md.]
+
+"I tested the app myself and with one other freelancer, a graphic designer with five years of experience. The tester made an offer for a logo, branding and a banner in about two to three minutes, with no help, and gave a usability score of seventy two point five. That is above average. My own score was higher, but I built the app, so I count it separately.
+
+The tester found two things confusing. The PDF cover showed no client until the company was filled in, and the message was not read automatically. I changed both the same day, and checked them again."
+
+[Show the PDF tab with no client: "Your offer." and the red note. Then type a company and show "Offer for …".]
+
+## 7. Critical evaluation and responsibility (8:15 to 9:15) (Brief 6)
+
+[Show docs/assessment/04-responsibility-and-limitations.md, scroll slowly.]
+
+"What works well: the offer is ready in minutes, and a wrong price cannot slip through.
+
+The limits: only one other freelancer has tested it, so I cannot say how most freelancers would use it. The Claude features need the user's own API key. Some default texts still suit a designer more than a photographer.
+
+There are also legal and ethical points. When Claude reads a client message, that message goes to Anthropic, so the user should remove sensitive details and mention this in their privacy notice under GDPR. An API key in the browser can be read by scripts on that page, so it should have a spending limit. And the freelancer is always responsible for the final offer, not the AI.
+
+Next, I would test with more freelancers, make the default texts fit each profession, and use whole numbers for percent fields. As soon as I have set it up for my own needs, I will use QuoteDesk in my business.
+
+Thank you for watching."

@@ -27,7 +27,7 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 
 ## How work was split and checked
 
-- Small tasks, each with a failing test written first, then the smallest change to pass it, then the whole test suite (`npm test`, now 220 tests).
+- Small tasks, each with a failing test written first, then the smallest change to pass it, then the whole test suite (`npm test`, now 223 tests).
 - Every task ended in its own commit, so each change can be inspected and reverted (42 commits).
 - Interface changes were checked in a real browser at phone and desktop width; PDF output was rendered and compared page by page with the reference offer; the PHP offer page was run on PHP 8.5 with signed test links.
 - Things that could not be verified were reported as such (for example real email delivery from Hostinger, and Claude inside the published artifact, which only Maria's account can run).
@@ -54,6 +54,7 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 | 3 Dec | Maria decided the app should be English only, for the interface, messages and PDF | Maria | Language switch and per offer language fields removed; offers always English; a test guards the default | (879b365) |
 | 4 Dec | Maria asked for a check only, with no code changes. The agent found an error when adding a service, a Polish PDF file name, and no contact details or total in the PDF | Agent, from a browser walk through | Reported, not fixed, as asked; Maria then wrote the fix prompt below | this conversation |
 | 7 Dec | Fix prompt (below): the three issues, no Polish anywhere in code, CE3026 module code | Maria | See "Fixes of 7 December" | this section |
+| 7 Dec | Maria asked Claude Code to write the reflection and the responsibility document, after first saying she would write them herself | Maria | The responsibility and limitations document was written from facts checked in the code; two claims that did not match the code (deposit editable, a draft note in the app) were corrected before saving. The reflection was first a draft from project facts only, with the parts only Maria could write left marked for her; Claude then asked her questions, she answered in Polish, and her answers were translated and marked "(my answer)" | `03-reflection.md`, `04-responsibility-and-limitations.md` |
 
 ## Fixes of 7 December
 
@@ -133,6 +134,17 @@ Add tests for all three buttons in both modes. Run all tests and tell me how man
 Browser check in template mode at desktop width with the Bean There Cafe test offer: the buttons read Write again, Shorter, Longer, Warmer, Original, Copy. Warmer, then Longer, then Original, then Shorter each changed the text as described, Original returned exactly the first message, all three prices (Logo £375, Brand guide £600, Website audit £180) stayed the same in every version, and there were no errors. Checked afterwards on the published demo at 375 px wide: the six buttons wrap onto three rows with nothing cut off, and Warmer changes the message. Not checked: Claude mode with a real API key (only with the fake Claude in the tests).
 
 Whole suite after the fix: 220 tests, 220 passing, 0 failing.
+
+## Changes from the user test P1, 7 December
+
+P1, a graphic designer, named two confusing things (see `testing/05-results.md`). Maria asked, in Polish, for both to be fixed, as offered after the test.
+
+| Found by P1 | Cause | Change | Retest |
+|---|---|---|---|
+| "The empty recipient preview on the cover until the company is filled in" | With no company and no client name, the PDF cover read only "Offer for." and every page header said "Offer for " with nothing after it | New `offerRecipient` in `quote.js` (company, else the person, else nothing). With no client the cover and the headers say "Your offer", and the PDF tab shows: "The cover has no client yet. Add the company or the client's name under Client." | 3 new tests (2 in `pdf-render.test.js`, 1 in `quote.test.js`) failed first, then passed. In the browser: Start from scratch with no client showed "Your offer." and the note; typing a company removed the note and the cover read "Offer for Rise Bakery." |
+| "No automatic reading of the message" | The demo has no API key, so Claude cannot read the message. A note already said so, but in small grey text under the buttons, and the tester missed it. The AI expert review had found the same problem (finding 4) | The note now sits above the message box in the app's yellow notice style, says to use Start from scratch, and links to Settings | Checked in the browser at desktop width and at 375 px: the note is visible above the message box with no sideways scrolling. Not covered by an automated test (it is screen layout only) |
+
+The missing reading itself is a limit of the demo without a key, not a fault: reading a message needs Claude. Whole suite after the change: 223 tests, 223 passing, 0 failing. Not checked yet: the same tester using the changed version.
 
 ## Prompts written in English, as sent
 
