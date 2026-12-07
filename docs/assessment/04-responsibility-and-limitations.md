@@ -44,7 +44,7 @@ Drafted with Claude Code (Anthropic) on 7 December 2026 from the code, the tests
 
 **What AI wrote.** Almost all of the code and tests were written by Claude Code from Maria's decisions, in small tasks. Maria set the problem, the scope and the rules in `CLAUDE.md`, checked results in the browser and asked for corrections. The AI working log (`02-ai-working-log.md`) lists the corrections, including mistakes the AI made.
 
-**How it was checked.** 223 automated tests (`npm test`), each new piece of work starting with a test that failed first; checks in a real browser at phone and desktop width; the PDF compared page by page with a reference offer; the PHP offer page run locally with signed test links; a separate AI review of the code and of usability (`testing/06-expert-review-ai.md`). Tests written by the same AI can share its wrong assumptions, so browser checks and user tests are needed as well.
+**How it was checked.** 225 automated tests (`npm test`), each new piece of work starting with a test that failed first; checks in a real browser at phone and desktop width; the PDF compared page by page with a reference offer; the PHP offer page run locally with signed test links; a separate AI review of the code and of usability (`testing/06-expert-review-ai.md`). Tests written by the same AI can share its wrong assumptions, so browser checks and user tests are needed as well.
 
 **Licences.** No code was copied from other projects. Third party parts are listed in `THIRD_PARTY_NOTICES.md`: Poppins font (SIL Open Font License), jsPDF (MIT), pdf.js (Apache 2.0), Anthropic SDK (MIT). QuoteDesk's own code is MIT (`LICENSE`).
 

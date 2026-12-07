@@ -14,7 +14,7 @@ The idea came before any AI: I had to prepare several different offers at about 
 
 I used Claude Code to write the specifications, plans, code and tests, and a second Claude Code agent, with no access to our conversation, to review the whole project on 5 November. Claude also runs inside the app, when the user adds their own key. I made the decisions: the problem, who the app is for, what is in and out of scope, the look, and the rules for the agent in `CLAUDE.md` (prices only in code, AI output is untrusted, no secrets in the repository, English only).
 
-Work was split into small tasks. Each one started with a test that failed, then the smallest change, then the full test suite, then a commit, so any change could be checked and undone. The project now has 223 automated tests. I also checked the app in the browser and compared the PDF with my real offer.
+Work was split into small tasks. Each one started with a test that failed, then the smallest change, then the full test suite, then a commit, so any change could be checked and undone. The project now has 225 automated tests. I also checked the app in the browser and compared the PDF with my real offer.
 
 **A prompt that worked well:** on 4 December I asked Claude Code to only check and report, with no code changes. It found the "Add service" error, the Polish PDF file name and the missing contact details and total. Because nothing was changed, I could decide what to fix and then write one clear fix prompt with the expected result and how to check it (both prompts are in the AI log).
 
@@ -41,7 +41,7 @@ These were small problems that were solved quickly, and I do not think there wer
 
 ## 5. What the testing showed me
 
-- Automated tests: 223, all passing.
+- Automated tests: 225, all passing.
 - An AI expert review on 4 December (not a user test) found 13 usability problems; the two most serious (the "Add service" error and the missing PDF contact details and total) were fixed and retested on 7 December.
 - My own tests (P0): on 19 November the message was ready in under 5 minutes and the whole offer in 7; on 7 December, on the published demo, it took 3 minutes, my confidence in the price went from 2 to 4 out of 5, and my SUS score was 92.5. As I built the app, these results are likely better than a new user's.
 

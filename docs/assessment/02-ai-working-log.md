@@ -27,7 +27,7 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 
 ## How work was split and checked
 
-- Small tasks, each with a failing test written first, then the smallest change to pass it, then the whole test suite (`npm test`, now 223 tests).
+- Small tasks, each with a failing test written first, then the smallest change to pass it, then the whole test suite (`npm test`, now 225 tests).
 - Every task ended in its own commit, so each change can be inspected and reverted (42 commits).
 - Interface changes were checked in a real browser at phone and desktop width; PDF output was rendered and compared page by page with the reference offer; the PHP offer page was run on PHP 8.5 with signed test links.
 - Things that could not be verified were reported as such (for example real email delivery from Hostinger, and Claude inside the published artifact, which only Maria's account can run).
@@ -145,6 +145,16 @@ P1, a graphic designer, named two confusing things (see `testing/05-results.md`)
 | "No automatic reading of the message" | The demo has no API key, so Claude cannot read the message. A note already said so, but in small grey text under the buttons, and the tester missed it. The AI expert review had found the same problem (finding 4) | The note now sits above the message box in the app's yellow notice style, says to use Start from scratch, and links to Settings | Checked in the browser at desktop width and at 375 px: the note is visible above the message box with no sideways scrolling. Not covered by an automated test (it is screen layout only) |
 
 The missing reading itself is a limit of the demo without a key, not a fault: reading a message needs Claude. Whole suite after the change: 223 tests, 223 passing, 0 failing. Not checked yet: the same tester using the changed version.
+
+## Confirmation after Save settings, 7 December
+
+Prompt (Maria, translated from Polish): "The Save settings button does not work."
+
+Cause: the button did save. Settings also save on their own a moment after each change, so pressing the button changed nothing visible; the only sign was the small grey word "Saved" next to it, which was often already there. Maria saw nothing happen.
+
+Fix: pressing Save settings now saves at once and shows "Settings saved" for a few seconds, in the same style as "PDF downloaded"; a failed save shows "Saving failed. Try again." New module `web/src/ui/saveSettings.js` with two tests written first (`tests/saveSettings.test.js`).
+
+Retest: whole suite 225 tests, 225 passing, 0 failing. Checked in the browser at desktop and phone width: the message appears and the business name is kept.
 
 ## Prompts written in English, as sent
 

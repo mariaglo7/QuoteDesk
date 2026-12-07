@@ -42,7 +42,7 @@ Your data is saved in your browser only. To use Claude, paste your own Anthropic
 npm test
 ```
 
-There are 223 automated tests and all 223 pass. They use Node's built-in test runner and cover pricing and totals, Claude prompts and how the app checks Claude's answers, signed offer links, backups, the PDF layout, adding a service in Settings, the confirmation after a PDF download, the Shorter, Longer and Warmer message buttons, and a check that the code has no Polish text left.
+There are 225 automated tests and all 225 pass. They use Node's built-in test runner and cover pricing and totals, Claude prompts and how the app checks Claude's answers, signed offer links, backups, the PDF layout, adding a service in Settings, the confirmations after Save settings and after a PDF download, the Shorter, Longer and Warmer message buttons, and a check that the code has no Polish text left.
 
 ## Project structure
 
