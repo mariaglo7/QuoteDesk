@@ -3,6 +3,7 @@
 import { THEME, registerFonts, applyTheme } from './theme.js';
 import { createFlow } from './layout.js';
 import { formatMoney, setCurrency } from '../text.js';
+import { offerRecipient } from '../quote.js';
 import {
   LABELS, drawCover, drawPageHeader, measureSectionHead, drawSectionHead, measureOptionRow, drawOptionCards,
   measureServiceRow, drawServiceRows, measureBanner, measureBundleStart, measureValue, drawValue, drawBundleRows, drawBundleBanner, drawInfoCards, drawNote, drawTerms, drawContact, drawHostingerPage,
@@ -68,7 +69,8 @@ function draw({ jsPDF, fonts, coverImage, quote, totals, settings, offerUrl, tod
   report.heads = [];
   report.overflow = [];
   report.sectionTotals = [];
-  doc.setProperties({ title: `${L.offerFor} ${quote.client.company || quote.client.name}` });
+  const recipient = offerRecipient(quote);
+  doc.setProperties({ title: recipient ? `${L.offerFor} ${recipient}` : L.yourOffer });
 
   const flow = createFlow({ doc, header: (page) => drawPageHeader(doc, { profile, quote, L, page }) });
   drawCover(doc, { profile, coverImage, quote, L, flow, today, settings, report });

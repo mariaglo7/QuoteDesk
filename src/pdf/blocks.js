@@ -4,9 +4,10 @@ import { THEME as T, textOn, accentOnDark } from './theme.js';
 import { formatMoney, addDays } from '../text.js';
 import { displayName } from '../profile.js';
 import { sectionTotal } from '../pricing.js';
+import { offerRecipient } from '../quote.js';
 
 export const LABELS = {
-  offerFor: 'Offer for', forPerson: 'For:', validUntil: 'Offer valid until', needs: 'What you need', page: 'Page',
+  offerFor: 'Offer for', yourOffer: 'Your offer', forPerson: 'For:', validUntil: 'Offer valid until', needs: 'What you need', page: 'Page',
   recommended: 'Recommended', perMonth: '/ month', from: 'from', oneOff: 'one off', included: 'Included', files: 'Files',
   time: 'Timing', timeDefault: 'Delivery date to be agreed.', terms: 'Terms', online: 'Online offer:',
   total: 'Total', contact: 'Contact',
@@ -82,7 +83,8 @@ export function drawPageHeader(doc, { profile, quote, L, page }) {
   drawBrand(doc, { logo: profile.logoLight, name: displayName(profile), x: m, y: 54, maxW: 110, maxH: 32, size: 11, color: T.ink });
   setText(doc, 'light', 8, T.muted);
   const right = T.margin + T.contentWidth;
-  doc.text(`${L.offerFor} ${quote.client.company || quote.client.name}`, right, 65, { align: 'right' });
+  const recipient = offerRecipient(quote);
+  doc.text(recipient ? `${L.offerFor} ${recipient}` : L.yourOffer, right, 65, { align: 'right' });
   doc.text(`${L.page} ${page}`, right, 77.5, { align: 'right' });
   hairline(doc, m, 102, right);
 }
@@ -116,12 +118,12 @@ export function drawCover(doc, { profile, coverImage, quote, L, flow, today, set
     doc.text(lines[0], panelX, 780 - (arr.length - 1 - i) * 13);
   });
 
-  const name = quote.client.company || quote.client.name;
-  const heading = `${L.offerFor} ${name}`.trim();
+  // With no company or person yet, the cover says "Your offer" instead of a bare "Offer for".
+  const name = offerRecipient(quote);
   let size = 33;
   let lines = [];
   for (; size >= 20; size -= 2) {
-    lines = name ? [L.offerFor, ...flow.wrap(name, 'semibold', size, leftWidth)] : flow.wrap(heading, 'semibold', size, leftWidth);
+    lines = name ? [L.offerFor, ...flow.wrap(name, 'semibold', size, leftWidth)] : [L.yourOffer];
     if (lines.length <= 4) break;
   }
   setText(doc, 'semibold', size, T.ink);
@@ -181,6 +183,7 @@ export function drawCover(doc, { profile, coverImage, quote, L, flow, today, set
     titleMaxWidth: Math.max(...lines.map((l) => doc.getTextWidth(l))),
     titleBottom,
     needsTop,
+    noClient: !name,
   };
 }
 

@@ -49,6 +49,11 @@ export function offerItems(quote, totals) {
   return list;
 }
 
+/** Who the offer is for: the company, else the person, else an empty string. */
+export function offerRecipient(quote) {
+  return (quote.client?.company ?? '').trim() || (quote.client?.name ?? '').trim();
+}
+
 export function offerLines(quote, totals) {
   return offerItems(quote, totals).map((i) => `${i.name}: ${i.from ? 'from ' : ''}${i.amount}${i.monthly ? '/month' : ''}`);
 }

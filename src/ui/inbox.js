@@ -70,9 +70,12 @@ export function renderInbox(root, ctx) {
   root.append(h('div', { class: 'page narrow' },
     h('h1', {}, t('Paste the client message')),
     h('p', { class: 'muted' }, t('An email, an Instagram DM or a call note. Claude finds what the client needs and you check the prices.')),
+    // Found in the user test (P1): the small note under the buttons was missed, so without a key it now sits above the message.
+    sample ? '' : h('p', { class: 'banner no-key', role: 'note' },
+      t('No API key yet, so Claude cannot read the message. Use Start from scratch to build the offer by hand, or add your key in '),
+      h('button', { class: 'btn link', onClick: () => navigate('settings') }, t('Settings')), '.'),
     box,
     error,
     h('div', { class: 'row' }, readButton, h('button', { class: 'btn', onClick: () => navigate('desk', fromScratch()) }, t('Start from scratch'))),
-    sample ? '' : h('p', { class: 'small muted' }, t('Add your API key in Settings so Claude can read messages. Without a key you complete the offer by hand.')),
   ));
 }
