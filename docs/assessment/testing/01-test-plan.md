@@ -1,6 +1,6 @@
 # User evaluation plan
 
-Run by Maria Glowacka. Results must come from real sessions only (CM3026 rules: no simulated users, no invented feedback).
+Run by Maria Glowacka. Results must come from real sessions only (CE3026 rules: no simulated users, no invented feedback).
 
 ## What we want to learn
 

@@ -1,7 +1,7 @@
 # Consent to take part in a usability test
 
 **Project:** QuoteDesk, a tool that helps freelancers prepare price offers
-**Researcher:** Maria Glowacka, Robert Gordon University, module CM3026 Autonomous Coding
+**Researcher:** Maria Glowacka, Robert Gordon University, module CE3026 Autonomous Coding
 
 **What you will do:** set up the app with your own business details and prices, prepare one offer from a made up client message, and answer a few questions. It takes about 25 minutes.
 

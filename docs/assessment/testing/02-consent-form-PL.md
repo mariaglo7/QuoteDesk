@@ -1,7 +1,7 @@
 # Zgoda na udział w teście aplikacji
 
 **Projekt:** QuoteDesk, narzędzie, które pomaga freelancerom przygotować ofertę cenową
-**Prowadząca:** Maria Glowacka, Robert Gordon University, przedmiot CM3026 Autonomous Coding
+**Prowadząca:** Maria Glowacka, Robert Gordon University, przedmiot CE3026 Autonomous Coding
 
 **Co będziesz robić:** ustawisz aplikację ze swoimi danymi firmy i cenami, przygotujesz jedną ofertę na podstawie wymyślonej wiadomości od klienta i odpowiesz na kilka pytań. Zajmie to około 25 minut.
 

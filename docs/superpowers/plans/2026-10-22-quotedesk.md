@@ -8,7 +8,7 @@
 
 **Tech Stack:** Vanilla JS (ES modules), jsPDF 2.5.1 (cdnjs UMD in the browser, npm devDependency in tests), Poppins TTF embedded as base64, Node 24 `node:test`, WebCrypto HMAC SHA256, CompressionStream `deflate-raw`, PHP on Hostinger.
 
-**Spec:** `docs/superpowers/specs/2026-10-22-wyceny-app-design.md`
+**Spec:** `docs/superpowers/specs/2026-10-22-quotedesk-design.md`
 **Visual reference:** `/Users/mariaglowacka/Desktop/DESIGN_BY/Oferty/reference_offer.pdf` (4 pages, A4, Poppins Light/Medium/SemiBold)
 
 ## Global Constraints

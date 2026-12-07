@@ -8,7 +8,7 @@
 
 **Tech Stack:** as before, plus `@anthropic-ai/sdk` 1.5.0 (jsDelivr ESM) in website mode only.
 
-**Spec:** `docs/superpowers/specs/2026-11-19-generalise-design.md` (with `2026-10-22-wyceny-app-design.md`).
+**Spec:** `docs/superpowers/specs/2026-11-19-generalise-design.md` (with `2026-10-22-quotedesk-design.md`).
 
 ## Global Constraints
 

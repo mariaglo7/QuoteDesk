@@ -1,6 +1,6 @@
 # QuoteDesk for other freelancers: design addendum
 
-Date: 19 November 2026. Extends `2026-10-22-wyceny-app-design.md`; where they differ, this file wins.
+Date: 19 November 2026. Extends `2026-10-22-quotedesk-design.md`; where they differ, this file wins.
 Approved by Maria in conversation on 19 November 2026.
 
 ## Why

@@ -1,7 +1,7 @@
 # Problem evidence
 
 This file must contain only real information from your own work and real conversations.
-AI may help you organise it afterwards, but it may not write the facts (CM3026 rules).
+AI may help you organise it afterwards, but it may not write the facts (CE3026 rules).
 
 ## 1. Who I am and how I quote today
 

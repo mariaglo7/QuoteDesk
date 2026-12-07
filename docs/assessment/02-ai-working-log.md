@@ -27,7 +27,7 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 
 ## How work was split and checked
 
-- Small tasks, each with a failing test written first, then the smallest change to pass it, then the whole test suite (`npm test`, now 189 tests).
+- Small tasks, each with a failing test written first, then the smallest change to pass it, then the whole test suite (`npm test`, now 220 tests).
 - Every task ended in its own commit, so each change can be inspected and reverted (42 commits).
 - Interface changes were checked in a real browser at phone and desktop width; PDF output was rendered and compared page by page with the reference offer; the PHP offer page was run on PHP 8.5 with signed test links.
 - Things that could not be verified were reported as such (for example real email delivery from Hostinger, and Claude inside the published artifact, which only Maria's account can run).
@@ -37,7 +37,7 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 | Date | What happened | Who noticed | What was done | Evidence |
 |---|---|---|---|---|
 | 22 Oct | The agent's design page used the Caveat font, which Maria had dropped from her brand | Maria | Font removed everywhere and recorded as a standing rule | early design page |
-| 5 Nov | Maria showed her real offer PDF; the planned simple PDF did not match how she actually sells | Maria | Spec and plan rewritten for a modular offer: option cards, bundles, cover, terms | `docs/superpowers/plans/2026-10-22-wyceny-app.md`, (1e3940c) |
+| 5 Nov | Maria showed her real offer PDF; the planned simple PDF did not match how she actually sells | Maria | Spec and plan rewritten for a modular offer: option cards, bundles, cover, terms | `docs/superpowers/plans/2026-10-22-quotedesk.md`, (1e3940c) |
 | 5 Nov | The agent's first logo pick came from an old folder | Maria | Switched to the current logo package; logos later moved out of the code into each user's profile | (c240090), (7f7c5d5) |
 | 5 Nov | `git add -A` in a shared folder swept Maria's other university app (Tinto) into this repository | Maria | Project moved to its own folder, Tinto removed from the whole history, Tinto files checked unchanged by size and date | (ad9f034) |
 | 5 Nov | Independent reviewer found 2 critical and 13 important problems, for example a copied offer link that kept an old signed price, and a contact page that thanked the client even when the email to Maria failed | Reviewer agent | One fix pass, each fix proven by a test that failed first; real PHP run of the contact page | (6e184a1), (269642b) |
@@ -52,6 +52,128 @@ How autonomous coding tools were used to build QuoteDesk, how they were given co
 | 3 Dec | Maria wanted the intro slower and several professions at once (she is a web and graphic designer) | Maria | One pace setting for the whole sequence; professions became a multiple choice with merged price lists | (8c36011), (96ba111) |
 | 3 Dec | An electrical business was planned as an outside tester | Maria | Dropped: the app is for creative freelancers only | (ade2b5e) |
 | 3 Dec | Maria decided the app should be English only, for the interface, messages and PDF | Maria | Language switch and per offer language fields removed; offers always English; a test guards the default | (879b365) |
+| 4 Dec | Maria asked for a check only, with no code changes. The agent found an error when adding a service, a Polish PDF file name, and no contact details or total in the PDF | Agent, from a browser walk through | Reported, not fixed, as asked; Maria then wrote the fix prompt below | this conversation |
+| 7 Dec | Fix prompt (below): the three issues, no Polish anywhere in code, CE3026 module code | Maria | See "Fixes of 7 December" | this section |
+
+## Fixes of 7 December
+
+Maria's prompt, exactly as she sent it:
+
+```text
+Fix these three issues. Keep all existing features and tests working.
+
+1. Bug: clicking "Add service" in Settings throws "TypeError: Cannot set properties of undefined (setting 'open')" at web/src/ui/settings.js:242. The new service is added but stays closed and the page jumps to another section. Fix it so the new service is added, opens straight away and stays in view, with no console error. Add a test for this.
+
+2. PDF filename: it uses the Polish words "oferta" and "klient". Change them to English, for example "beantherecafe_offer_20261207.pdf", and "client" when there is no company name. Make sure no Polish words are left anywhere in the code, labels, comments or file names. Update the tests.
+
+3. PDF contact details: add the business owner's full name, email and website to the PDF, so a client who only gets the PDF can contact them. Also add a clear total line under the services. Keep the layout clean, with nothing overlapping or cut off.
+
+Also fix: the test plan says "CM3026" but the module code is CE3026. Correct it everywhere in the docs.
+
+After the fixes:
+1. Run all tests and tell me how many pass and fail.
+2. Generate a test PDF and check the new details and the total line.
+3. Add each fix and its retest to docs/assessment/02-ai-working-log.md, including this exact prompt.
+4. Show me a short summary of the changes, then stop and wait. Do not commit.
+```
+
+| Fix | Cause found | Change | Retest |
+|---|---|---|---|
+| 1. "Add service" error | The Settings page redraws asynchronously; the old code looked for the new editor by position before the redraw had finished, so it found nothing | New `web/src/ui/addService.js` waits for the redraw, finds the editor by the service id, opens it, scrolls it into view and focuses the name field | 3 new tests in `tests/addService.test.js` failed first (module missing), then passed. In the browser: a real click added "New service", open, in view, name field focused, no console error |
+| 2. Polish file name and Polish in the code | The file name, the bilingual data (Polish service names, terms, labels), the Polish translation keys, the offer page texts and the `hostinger/oferta` folder were left from the bilingual version | File name is now `company_offer_date.pdf` or `client_offer_date.pdf`. Every interface text is written in English directly; Polish fields, texts and branches removed from the code, tests, fixtures and the offer page; `hostinger/oferta` renamed `hostinger/offer`, `INSTRUKCJA.md` rewritten as `GUIDE.md`; two spec and plan files renamed; browser storage keys renamed | Updated tests in `tests/text.test.js`. New `tests/no-polish.test.js` scans code, tests, the offer page, README and CLAUDE.md for Polish letters, common Polish words, Polish language fields and Polish file names; on its first run it found two more leftovers ("/mies." after monthly prices on the offer screen and the offers list), now fixed. A dictionary check of every word in the code found no other Polish. Browser download: `beantherecafe_offer_20261207.pdf` |
+| 3. Contact details and total in the PDF | The PDF only drew the business name or logo, and showed a price per service with no total | A contact block after the terms: full name and business on one line, email and website as clickable links on the next. A "Total" line with a heavy rule under every services section with two or more services (one service already shows its own price); monthly services are added separately ("£430 + £50 / month") and a "from" price is marked. The total is computed in `pricing.js` (`sectionTotal`), never in the PDF code | 3 new tests in `tests/pricing.test.js` and 7 new tests in `tests/pdf-render.test.js` (total amount, monthly and "from", total kept on the same page as the last row, no total for options, bundles or a single service, contact rows, links, empty profile). The reference offer grew from 4 to 5 pages: terms and contact now start a new page. Browser PDF for Bean There Cafe: Logo £375, Brand guide £600, Website audit £180, Total £1,155; contact "Alex Tester, Test Studio", links `mailto:alex@example.com` and `https://example.com/`; nothing overlaps |
+| CE3026 | The module code was typed as CM3026 | Replaced in README, CLAUDE.md, the evidence document, the test plan and both consent forms | `grep` finds no "CM3026" left |
+
+Whole suite after the fixes: 205 tests, 205 passing, 0 failing. The translated offer page was also run on local PHP: a valid link shows the offer in English, an edited link shows "This link is invalid", an expired one "This offer has expired", and "Let's talk" thanks the client.
+
+## Confirmation after Download PDF, 7 December
+
+Maria's prompt, exactly as she sent it:
+
+```text
+Add a short confirmation message after the user clicks Download PDF, for example "PDF downloaded", shown for a few seconds in the same style as the other messages in the app. Add a test for it. Run all tests and tell me how many pass. Add this change, this exact prompt and the retest to docs/assessment/02-ai-working-log.md. Then stop and wait. Do not commit.
+```
+
+| Change | Retest |
+|---|---|
+| The download code moved from `web/src/ui/desk.js` into a small new module, `web/src/ui/savePdf.js`, so it can be tested without a browser. After a successful save it shows "PDF downloaded" with the app's existing toast (the same dark pill at the bottom as "Copied" or "Marked as sent", removed after about 2 seconds). A failed save still shows "The PDF could not be saved." and a cancelled save shows nothing | 4 new tests in `tests/savePdf.test.js` failed first (module missing), then passed: confirmation after a normal download, confirmation only after a slower save has finished, error and no confirmation when the PDF fails, nothing when the save is cancelled. In the browser at desktop width: clicking Download PDF on the Bean There Cafe test offer showed "PDF downloaded" at the bottom centre, gone after about 2 seconds. Phone width was not checked properly: the local server for `web/` has no viewport tag, so the page kept its desktop layout; the toast uses the same fixed, centred style as the other messages |
+
+Whole suite after the change: 209 tests, 209 passing, 0 failing.
+
+## Message buttons: Shorter, Warmer, Longer, 7 December
+
+Maria's prompt, exactly as she sent it:
+
+```text
+Bug in the client message screen (Write message):
+1. Clicking "Shorter" changes the message, which is correct.
+2. Clicking "Warmer" does nothing. The message stays the same.
+3. There is no "Longer" option at all.
+
+First find the cause and explain it to me in simple words. Check how these buttons work both with a Claude API key and without one (template mode, as in the live demo).
+
+Then fix it:
+1. "Warmer" must visibly change the message in both modes. In template mode use a warmer template: a friendly greeting, a thank you for the enquiry and a kind closing line.
+2. Add a "Longer" button next to "Shorter" and "Warmer". In template mode it adds more detail: what is included in each service, the number of revisions, the deposit and the next steps.
+3. The buttons must work one after another, for example Warmer and then Longer, and the user can always go back to the original message.
+4. Keep all prices and service names exactly the same in every version.
+
+Add tests for all three buttons in both modes. Run all tests and tell me how many pass. Add the cause, the fix, this exact prompt and the retest to docs/assessment/02-ai-working-log.md. Then stop and wait. Do not commit.
+```
+
+**Cause.** Without an API key (template mode, as in the live demo) all three buttons called the same fixed template and ignored which button was pressed. "Shorter" only seemed to work because it replaced whatever was in the box (empty or edited) with that template; "Warmer" then produced exactly the same text, so nothing changed. Checked in the browser before the fix: after "Shorter", "Warmer" gave an identical message. With an API key the button did send a different instruction to Claude, but every button wrote a new message from scratch, so the buttons could not build on each other, and the "warmer" instruction also said "still concise", close to the default. There was no "Longer" option in either mode, and no check that Claude kept the prices.
+
+| Fix | Retest |
+|---|---|
+| New `web/src/messageTools.js` handles Write message, Shorter, Longer, Warmer and a new Original button. Template mode: the template now has three lengths and a warm tone. Shorter and Longer move one step in length, Warmer adds a friendly greeting, a thank you for the enquiry and a kind closing line. The longer version adds what each service includes, the revision rounds and the price of an extra round, the deposit and three next steps. Because the length and tone are kept, the buttons combine, for example Warmer then Longer | 6 template mode tests in `tests/messageTools.test.js`: each button gives a different message, Shorter is shorter and Longer is longer than the original, the warm and long content is there, Warmer then Longer then Shorter combine, Original returns the first message, and after a price change Original shows the new price |
+| With an API key, Shorter, Longer and Warmer now ask Claude to rewrite the current message (new `buildRewritePrompt` in `claude.js`), so they build on each other. The signed link is replaced by a placeholder before the text goes to Claude and put back in code afterwards. Every answer is checked in code (`missingOfferFacts`): if a service name or price is missing or changed, the answer is refused, the message stays as it was and a short notice explains why | 3 Claude mode tests with a fake Claude: each button sends its own instruction, the rewrite prompt contains the current message but never the signed link, Warmer then Longer builds on the previous answer, Original does not call Claude, and an answer with a changed or missing price is refused |
+| Original button: goes back to the first message. In template mode it is rebuilt, so it always has the current prices; a message Claude wrote stops being the original once the offer changes | Covered by the tests above |
+| Service names and prices are read from one place, `offerItems` in `quote.js`, used by the template, the Claude prompt and the check | Every version in the tests is checked for every service name and price and for dashes |
+
+Browser check in template mode at desktop width with the Bean There Cafe test offer: the buttons read Write again, Shorter, Longer, Warmer, Original, Copy. Warmer, then Longer, then Original, then Shorter each changed the text as described, Original returned exactly the first message, all three prices (Logo £375, Brand guide £600, Website audit £180) stayed the same in every version, and there were no errors. Not checked: Claude mode with a real API key (only with the fake Claude in the tests), and phone width.
+
+Whole suite after the fix: 220 tests, 220 passing, 0 failing.
+
+## Prompts written in English, as sent
+
+Most earlier prompts were written in Polish in the chat with Claude Code. They are not copied here because the evidence documents are kept in English; the corrections table above describes them. The prompts below were written in English and are copied exactly.
+
+**4 December 2026, check only:**
+
+```text
+Do not change any code. Only check and report.
+
+1. List every feature in this quote app and mark each one as: working, partly working, or missing. Check at least: adding own business details (name, logo, colours), adding own services and prices, choosing services for a client, total calculation, PDF generation and download, saving settings in the browser.
+2. Run the app and any tests. Tell me how many tests pass and fail.
+3. Open the generated PDF and tell me if the layout, totals and business details are correct.
+4. List any bugs or errors you find in the console.
+5. Check if there is a process log or documentation file (prompts, changes, test results). Tell me what is in it and what is missing.
+6. Give me a short list of what is left to do before submission, in order of importance.
+
+Then stop and wait.
+```
+
+**7 December 2026, fixes:** see "Fixes of 7 December" above.
+
+**7 December 2026, documentation only:**
+
+```text
+Do not change any app code in this step. Only work on documentation.
+
+1. Find the CE3026 brief or marking criteria in this project, if there is one. List every deliverable it asks for and mark each as: done, partly done, or missing. If there is no brief in the project, tell me and use the files in docs/assessment instead.
+
+2. Move the four new files I added (QuoteDesk_user_tests.md, QuoteDesk_reflection_template.md, QuoteDesk_responsibility_template.md, QuoteDesk_video_script.md) into the right folders in docs/assessment, following the naming style already used there. Do not fill in any answers in them. The reflection, the responsibility document and the test results must be written by me.
+
+3. Update README.md so a marker can understand and run the project: what QuoteDesk does, the live demo link https://mariaglo7.github.io/QuoteDesk/, main features, how to run it locally, how to run the tests and the current number of passing tests, project structure, where the assessment documents are, and a short honest note that the app was built with help from Claude Code. Keep the language simple. Do not invent anything that is not in the project.
+
+4. Check docs/assessment/02-ai-working-log.md. Make sure it contains my real prompts, as I wrote them, taken from the project history and earlier log entries. Do not write new prompts or rewrite mine. List any gaps you find, so I can fill them in.
+
+5. Check that all documentation is in English and has no Polish words left.
+
+Show me what you changed and the list of gaps, then stop and wait. Do not commit.
+```
+
+Result of this step: the four templates were moved to `docs/assessment` (03 reflection, 04 responsibility and limitations, 05 video script, `testing/07-user-tests-p1-p2.md`) with no answers filled in, and the README was rewritten. No app code was changed.
 
 ## What AI was not used for
 
