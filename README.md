@@ -66,7 +66,6 @@ There are 223 automated tests and all 223 pass. They use Node's built-in test ru
 | Working with AI log | `docs/assessment/02-ai-working-log.md` |
 | Reflection | `docs/assessment/03-reflection.md` |
 | Responsibility and limitations | `docs/assessment/04-responsibility-and-limitations.md` |
-| Video script | `docs/assessment/05-video-script.md` |
 | Test plan, consent forms, SUS questionnaire, sample enquiries | `docs/assessment/testing/01` to `04` |
 | User test results | `docs/assessment/testing/05-results.md` and `07-user-tests-p1-p2.md` |
 | Expert review by AI (not a user test) | `docs/assessment/testing/06-expert-review-ai.md` |
