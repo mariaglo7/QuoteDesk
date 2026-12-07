@@ -68,6 +68,10 @@ export function debounce(fn, ms) {
     clearTimeout(timer);
     timer = setTimeout(run, ms);
   };
+  debounced.cancel = () => {
+    clearTimeout(timer);
+    timer = null;
+  };
   debounced.flush = () => {
     if (timer === null) return undefined;
     clearTimeout(timer);

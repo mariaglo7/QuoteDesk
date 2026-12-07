@@ -7,6 +7,7 @@ import { readStoredKey } from '../ai.js';
 import { PROFESSIONS, applyProfessions, chosenProfessions } from '../professions.js';
 import { THEMES } from '../themes.js';
 import { addService } from './addService.js';
+import { saveSettingsNow } from './saveSettings.js';
 
 const UNITS = [['item', 'item'], ['page', 'page'], ['month', 'month']];
 const CATEGORIES = [['branding', 'Branding'], ['print', 'Print'], ['website', 'Website'], ['social', 'Social media'], ['care', 'Care'], ['other', 'Other']];
@@ -73,11 +74,15 @@ export function renderSettings(root, ctx) {
     return new Promise((resolve) => { canvas.toBlob(resolve, 'image/png'); });
   }
 
+  async function write() {
+    await store.saveSettings(settings);
+    status.textContent = t('Saved');
+    ctx.refreshBanners();
+  }
+
   async function save() {
     try {
-      await store.saveSettings(settings);
-      status.textContent = t('Saved');
-      ctx.refreshBanners();
+      await write();
     } catch {
       status.textContent = t('Saving failed. Try again.');
     }
@@ -266,7 +271,7 @@ export function renderSettings(root, ctx) {
       ),
       aiCard(),
       backupCard(),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', onClick: () => autosave.flush() ?? save() }, t('Save settings')), status),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', onClick: () => { autosave.cancel(); return saveSettingsNow({ save: write, toast }); } }, t('Save settings')), status),
     );
   }
   draw();
